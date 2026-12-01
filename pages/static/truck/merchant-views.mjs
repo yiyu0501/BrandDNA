@@ -103,7 +103,7 @@ function onboarding(s) {
     ['data', '/data-hub', '補充品牌資料', s.sources.length > 0, '品牌故事、社群貼文或官網'],
     ['dna', '/diagnosis', '建立 Brand DNA', s.diagnosis.status === 'ready', '整理定位、語氣與客群'],
     ['calendar', '/calendar', '安排第一場出攤', s.stalls.length > 0, '顧客點餐頁會顯示地點'],
-    ['qr', '/orders', '下載點餐 QR Code', s.orders.length > 0, '貼在餐車上讓顧客掃碼'],
+    ['qr', '/orders#asset-kit', '下載點餐 QR Code', s.orders.length > 0, '貼在餐車上讓顧客掃碼'],
   ];
   if (steps.every(step => step[3])) return '';
   const done = steps.filter(step => step[3]).length;

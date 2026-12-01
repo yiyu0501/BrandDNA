@@ -18,7 +18,7 @@ export function fillQR() {
 export function assetKit(state) {
   const url = orderUrl();
   const name = state.brand?.name || '我的餐車';
-  return `<details class="panel asset-kit" id="asset-kit"><summary><span class="row-icon">${icon('qr', 17)}</span><span class="asset-summary"><strong>顧客點餐 QR Code 素材</strong><small>下載要給顧客掃描的 QR Code、海報與桌卡，或複製點餐連結</small></span><span class="asset-chevron">${icon('down', 14)}</span></summary>
+  return `<details class="panel asset-kit" id="asset-kit" data-keep="asset-kit"><summary><span class="row-icon">${icon('qr', 17)}</span><span class="asset-summary"><strong>顧客點餐 QR Code 素材</strong><small>下載要給顧客掃描的 QR Code、海報與桌卡，或複製點餐連結</small></span><span class="asset-chevron">${icon('down', 14)}</span></summary>
     <div class="asset-body"><div class="asset-preview"><div class="qr-frame" data-qr="${esc(url)}" aria-label="${esc(name)} 點餐 QR Code"></div><p class="fine muted">預覽（實際下載為高解析度）</p></div>
     <div class="asset-actions"><div class="asset-link"><label for="order-link">顧客點餐連結</label><div class="copy-row"><input id="order-link" readonly value="${esc(url)}">${btn(`${icon('copy', 13)} 複製`, 'copy-link', 'small')}</div><small>可以放在 IG／FB 個人簡介、Google 商家或 LINE 官方帳號。</small></div>
       <div class="asset-grid">

@@ -688,3 +688,4 @@ details.import-panel>.tabs{margin-top:16px}
 .outing-target svg{color:var(--success);margin-top:3px}
 .outing-target.warn{background:var(--tint-warm)}
 .outing-target.warn svg{color:var(--accent)}
+#asset-kit,#import{scroll-margin-top:calc(var(--orders-sticky-h,0px) + 76px)}

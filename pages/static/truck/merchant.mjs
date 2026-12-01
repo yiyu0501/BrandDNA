@@ -566,7 +566,7 @@ document.addEventListener('click', async e => {
   // Clicking outside an open popover closes it.
   if (ui.popover && !e.target.closest('.popover-wrap')) { ui.popover = null; render(true); }
   const link = e.target.closest('a[href]');
-  if (link && link.getAttribute('href').startsWith('/') && !link.target && !link.getAttribute('href').startsWith('/legacy/') && !link.getAttribute('href').startsWith('/order') && !e.ctrlKey && !e.metaKey) {
+  if (link && link.getAttribute('href').startsWith('/') && !link.target && !link.getAttribute('href').startsWith('/legacy/') && !/^\/order(?:[/?#]|$)/.test(link.getAttribute('href')) && !e.ctrlKey && !e.metaKey) {
     e.preventDefault();
     closeNav();
     navigate(link.getAttribute('href'));
@@ -1023,7 +1023,7 @@ async function boot() {
     await refreshMeta().catch(() => {});
     render(true);
     syncWakeLock();
-    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'start' });
+    if (location.hash) { const target = document.getElementById(location.hash.slice(1)); if (target?.tagName === 'DETAILS') target.open = true; target?.scrollIntoView({ block: 'start' }); }
   } catch (err) {
     if (err.status === 401) { showAuth('login', { error: '請重新登入。' }); return; }
     app.innerHTML = `<div class="boot"><div style="text-align:center">${icon('truck', 36)}<h2 style="margin:15px 0">工作台暫時無法連線</h2><p class="muted">${esc(err.message)}</p><button class="btn primary" data-action="reload" style="margin-top:12px">重新載入</button></div></div>`;

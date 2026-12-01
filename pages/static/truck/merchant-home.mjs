@@ -163,7 +163,7 @@ export function dashboard() {
     ${btn(`${icon('pen', 15)}寫出車預告`, 'post-new', 'primary', `data-topic="${esc(TOPICS[0].topic)}" data-key="stall"`)}
     ${btn(`${icon('calendar', 15)}新增出攤`, 'stall-new')}
     <a class="btn" href="/menu">${icon('menu', 15)}今日菜單</a>
-    <a class="btn" href="${esc(orderPath())}" target="_blank" rel="noopener">${icon('qr', 15)}顧客點餐頁</a></nav>`;
+    <a class="btn" href="/orders#asset-kit">${icon('qr', 15)}點餐 QR Code</a></nav>`;
 
   return `${hero}${actions}${kpis}<div class="home-grid">${todoPanel}${tripPanel}</div>`;
 }
