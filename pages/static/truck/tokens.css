@@ -1,0 +1,59 @@
+/* ==========================================================================
+   BrandDNA 餐車工作台 — design tokens（淺色／深色共用同一組名稱）
+   所有顏色只從這裡取：頁面不要再寫死色碼。
+   ========================================================================== */
+:root{
+  color-scheme:light;
+  --font:'DM Sans','Noto Sans TC',system-ui,sans-serif;
+  --radius:14px;--radius-sm:10px;
+  --bg:#f3f2ed;--surface:#ffffff;--surface-2:#f8f7f3;--surface-3:#eeede6;
+  --line:#e3e1d9;--line-strong:#cfccc1;
+  --ink:#1b2a2b;--ink-2:#3d4b4c;--muted:#5f6b69;
+  --brand:#1f5c5a;--brand-strong:#154443;--on-brand:#ffffff;--tint-brand:#e7f0ec;
+  --accent:#b3581b;--on-accent:#ffffff;--accent-ink:#9c4a14;--tint-warm:#fbf0e3;
+  --danger:#b3402e;--tint-danger:#fbeae7;
+  --success:#1f7350;--tint-success:#e3f3ea;
+  --info:#38619f;--tint-info:#e9eff8;
+  --violet:#6a4ea6;--tint-violet:#f0edf8;
+  --shadow:0 1px 2px rgba(20,32,30,.05),0 4px 16px rgba(20,32,30,.05);
+  --focus:#2f8f86;
+  --map-land:#ebe9e1;--map-park:#d6e5cf;--map-water:#c7dfe3;--map-road:#ffffff;--map-road-edge:#dcd8cc;
+  --map-h1:#dad6ca;--map-h2:#e2d3c2;--map-h3:#cfdcd6;--map-h4:#dcd5e2;
+  --route:#b3581b;
+  /* old names still used inside a few rules */
+  --paper:var(--surface);--teal:var(--brand);--teal-dark:var(--brand-strong);--sea:var(--brand);--soft:var(--tint-brand);--orange:var(--accent);--cream:var(--tint-warm);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#0f1413;--surface:#171d1c;--surface-2:#1c2322;--surface-3:#252d2c;
+  --line:#2b3433;--line-strong:#3c4746;
+  --ink:#e8eeec;--ink-2:#c5cfcd;--muted:#97a4a1;
+  --brand:#6cc2b5;--brand-strong:#9adbd0;--on-brand:#0b1a18;--tint-brand:#183330;
+  --accent:#f0a060;--on-accent:#2a1606;--accent-ink:#f4b27c;--tint-warm:#33261a;
+  --danger:#f08a7a;--tint-danger:#3a201c;
+  --success:#5fd29a;--tint-success:#173326;
+  --info:#93b3ea;--tint-info:#1b2537;
+  --violet:#bba6ec;--tint-violet:#271f37;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25);
+  --focus:#6cc2b5;
+  --map-land:#161c1b;--map-park:#1b2b23;--map-water:#14282d;--map-road:#2c3534;--map-road-edge:#101514;
+  --map-h1:#222a29;--map-h2:#2a2622;--map-h3:#1f2b28;--map-h4:#26222c;
+  --route:#f0a060;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f1413;--surface:#171d1c;--surface-2:#1c2322;--surface-3:#252d2c;
+  --line:#2b3433;--line-strong:#3c4746;
+  --ink:#e8eeec;--ink-2:#c5cfcd;--muted:#97a4a1;
+  --brand:#6cc2b5;--brand-strong:#9adbd0;--on-brand:#0b1a18;--tint-brand:#183330;
+  --accent:#f0a060;--on-accent:#2a1606;--accent-ink:#f4b27c;--tint-warm:#33261a;
+  --danger:#f08a7a;--tint-danger:#3a201c;
+  --success:#5fd29a;--tint-success:#173326;
+  --info:#93b3ea;--tint-info:#1b2537;
+  --violet:#bba6ec;--tint-violet:#271f37;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.25);
+  --focus:#6cc2b5;
+  --map-land:#161c1b;--map-park:#1b2b23;--map-water:#14282d;--map-road:#2c3534;--map-road-edge:#101514;
+  --map-h1:#222a29;--map-h2:#2a2622;--map-h3:#1f2b28;--map-h4:#26222c;
+  --route:#f0a060;
+}
