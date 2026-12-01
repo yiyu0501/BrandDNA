@@ -14,6 +14,7 @@ import { importPanel } from './merchant-import.mjs';
 import { quickStart } from './merchant-quickstart.mjs';
 import { upcomingStalls, stallStartMs, stallDay } from './outing-timing.mjs';
 import { libTag, comparisonPanel } from './merchant-dna.mjs';
+import { dashboard as homeDashboard } from './merchant-home.mjs';
 
 export { logo };
 export const navs = [
@@ -51,14 +52,13 @@ export function heading() {
     guide: '從帳號、菜單、點餐到行銷，一步一步學會所有功能。',
   };
   let action = '';
-  if (ui.route === 'dashboard') action = `<a class="btn" href="${esc(orderPath())}" target="_blank" rel="noopener">${icon('eye', 14)}顧客點餐頁</a>${btn(`${icon('plus', 14)}建立貼文`, 'post-new', 'primary')}`;
   if (ui.route === 'diagnosis') action = btn(`${icon('sparkles', 14)}重新建立 Brand DNA`, 'diagnosis-run', 'primary');
   if (ui.route === 'posts') action = btn(`${icon('plus', 14)}建立貼文`, 'post-new', 'primary');
   if (ui.route === 'calendar') action = btn(`${icon('plus', 14)}新增出攤`, 'stall-new', 'primary');
   if (ui.route === 'orders') action = `<a class="btn primary" href="${esc(orderPath())}" target="_blank" rel="noopener">${icon('external-link', 14)}開啟顧客點餐</a>`;
   if (ui.route === 'menu') action = `${btn(`${icon('globe', 14)}AI 翻譯英文菜單`, 'menu-translate')}${btn(`${icon('plus', 14)}新增餐點`, 'menu-edit', 'primary')}`;
   if (ui.route === 'members') action = btn(`${icon('tag', 14)}新增折扣碼`, 'coupon-new');
-  return `<div class="page-heading"><div>${ui.route === 'dashboard' ? '<div class="greeting">TODAY</div>' : ''}<h1>${ui.route === 'dashboard' ? `${greeting()}，${esc(s.brand.shortName)}` : titles[ui.route]}${ui.route === 'diagnosis' ? '<span class="page-chip">BRAND DNA</span>' : ''}</h1><p>${copy[ui.route]}</p></div><div class="actions">${action}</div></div>`;
+  return `<div class="page-heading"><div>${ui.route === 'dashboard' ? `<div class="greeting">${dateLabel(new Date(), { weekday: 'long' })}</div>` : ''}<h1>${ui.route === 'dashboard' ? `${greeting()}，${esc(s.brand.shortName)}` : titles[ui.route]}${ui.route === 'diagnosis' ? '<span class="page-chip">BRAND DNA</span>' : ''}</h1><p>${copy[ui.route]}</p></div><div class="actions">${action}</div></div>`;
 }
 function navLink(route, url, i, label, count = 0) {
   return `<a class="nav-link ${ui.route === route ? 'active' : ''}" href="${url}">${icon(i, 17)}${label}${count ? `<span class="count">${count}</span>` : ''}</a>`;
@@ -110,45 +110,8 @@ function onboarding(s) {
     <div class="onboarding-steps">${steps.map(([key, url, label, ok, note], index) => `<a class="onboarding-step ${ok ? 'done' : ''}" href="${url}"><span class="step-dot">${ok ? icon('check', 12) : index + 1}</span><span><strong>${label}</strong><small>${note}</small></span></a>`).join('')}</div></section>`;
 }
 export function dashboard() {
-  // The truck is the hero (Tesla-app pattern): next stop, a few facts, the daily controls, then today and the coming stops.
-  const s = getState(), today = taipeiToday(), nowIso = new Date().toISOString();
-  const ordering = s.settings?.ordering || {};
-  const pending = s.posts.filter(p => p.status === 'draft');
-  const todayOrders = s.orders.filter(o => o.status !== 'cancelled' && new Date(Date.parse(o.createdAt) + 8 * 3600000).toISOString().slice(0, 10) === today);
-  const newOrders = s.orders.filter(o => o.status === 'new').length; // waiting to be accepted, whatever day they came in
-  const weekMembers = s.members.filter(m => (daysAgo(m.createdAt) ?? 99) < 7).length;
-  const onMenu = s.menu.filter(m => m.available && m.soldOutOn !== today).length;
-  const stalls = upcomingStalls(s.stalls, nowIso).slice(0, 3);
-  // A stall's preview is a scheduled outing post that goes out before that stall starts.
-  const previewFor = stall => s.posts.filter(p => p.topicKey === 'stall' && p.status === 'scheduled' && String(p.scheduledAt) > nowIso && Date.parse(p.scheduledAt) < stallStartMs(stall))
-    .sort((a, b) => String(a.scheduledAt).localeCompare(String(b.scheduledAt)))[0];
-  const next = stalls[0], nextPreview = next && previewFor(next);
-  const when = stall => stall.date === today ? '今天' : dateLabel(stall.date);
-  const clock = iso => new Date(Date.parse(iso) + 8 * 3600000).toISOString().slice(11, 16);
-  const cover = s.brand.coverImage;
-  const hero = `<section class="th-hero${cover ? '' : ' no-photo'}">${cover ? `<img src="${esc(cover)}" fetchpriority="high" alt="${esc(s.brand.name)}">` : ''}
-    <span class="th-pill${ordering.paused ? '' : ' live'}"><i aria-hidden="true"></i>${ordering.paused ? '已暫停線上接單' : '線上接單中'}</span>
-    <div class="th-status"><small>${next ? '下一站' : '還沒有排出車'}</small><h2>${next ? esc(next.location) : '安排下一場出車'}</h2><p>${next ? `${when(next)} ${esc(next.start)}–${esc(next.end)}` : '排好時間地點，才能發出車預告。'}</p></div></section>`;
-  const facts = `<div class="th-facts">
-    <div class="${next && !nextPreview ? 'warn' : ''}"><b>${!next ? '—' : nextPreview ? clock(nextPreview.scheduledAt) : '還沒排'}</b><span>${nextPreview ? `預告 ${esc(dateLabel(nextPreview.scheduledAt))}發` : '出車預告'}</span></div>
-    <div><b>${onMenu} 道</b><span>上架中的餐點</span></div>
-    <div><b>${todayOrders.length} 筆</b><span>今天的訂單</span></div></div>`;
-  const ctl = (label, iconName, attrs, extra = '') => `<${attrs.startsWith('href') ? 'a' : 'button type="button"'} class="th-ctl${extra}" ${attrs}><span class="ic">${icon(iconName, 22)}</span>${label}</${attrs.startsWith('href') ? 'a' : 'button'}>`;
-  const controls = `<div class="th-controls">
-    ${ctl('寫預告', 'pen', `data-action="post-new" data-topic="${esc(TOPICS[0].topic)}" data-key="stall"`, ' primary')}
-    ${ctl(ordering.paused ? '恢復接單' : '暫停接單', 'shopping-bag', `data-action="ordering-toggle" aria-pressed="${!ordering.paused}"`)}
-    ${ctl('菜單', 'menu', 'href="/menu"')}
-    ${ctl('點餐頁', 'qr', `href="${esc(orderPath())}" target="_blank" rel="noopener"`)}</div>`;
-  const row = (href, title, note, n, hot) => `<a class="th-row" href="${href}"><span><b>${title}</b><small>${note}</small></span><span class="n${hot ? ' hot' : ''}">${n}</span></a>`;
-  const todayBlock = `<section class="th-block" aria-label="今天"><h3>今天</h3>
-    ${row('/orders', '新訂單', newOrders ? '還沒接單，點進去處理' : '都處理了', newOrders, newOrders > 0)}
-    ${row('/generate', '待確認的貼文', pending.length ? esc(pending[0].title) : '沒有待確認的草稿', pending.length, false)}
-    ${row('/members', '會員', `這週多了 ${weekMembers} 位`, s.members.length, false)}</section>`;
-  const trip = stalls.length ? `<section class="th-block" aria-label="接下來的行程"><h3>接下來的行程</h3>${stalls.map(st => {
-    const pv = previewFor(st);
-    return `<div class="th-stop"><div class="d"><b>${Number(st.date.slice(8, 10))}</b>週${esc(stallDay(st).slice(-2, -1))}</div><p>${esc(st.location)}<br><small>${when(st)} ${esc(st.start)}–${esc(st.end)}</small></p><span class="th-tag${pv ? ' ok' : ''}">${pv ? '預告已排' : '待排預告'}</span></div>`;
-  }).join('')}<a class="th-more" href="/calendar">看完整行事曆</a></section>` : '';
-  return `${onboarding(s)}${assistantBanner(s, true)}<div class="truck-home">${hero}${facts}${controls}${todayBlock}${trip}</div>`;
+  const s = getState();
+  return `${onboarding(s)}${assistantBanner(s, true)}${homeDashboard()}`;
 }
 
 export function sourceLabel(type) {

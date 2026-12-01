@@ -331,7 +331,7 @@ test('desktop and mobile routes render without page errors or horizontal overflo
     }
     await page.goto('/order');await expect(page.locator('.customer-device')).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'/order').toBe(true);
-    await page.goto('/dashboard');await expect(page.locator('.hero')).toBeVisible();
+    await page.goto('/dashboard');await expect(page.locator('.route-hero')).toBeVisible();
     await page.screenshot({path:`test-results/dashboard-${viewport.width}.png`,fullPage:true});
     expect(errors).toEqual([]);await page.close();
   }

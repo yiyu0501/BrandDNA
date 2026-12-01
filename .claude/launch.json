@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "foodtruck-api",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev:foodtruck:api"],
+      "port": 8787
+    },
+    {
+      "name": "foodtruck-pages",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev:foodtruck:pages"],
+      "port": 8788
+    }
+  ]
+}
