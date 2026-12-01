@@ -629,3 +629,9 @@ details.notice.folded>p{padding:0 15px 12px 41px;margin:0;color:var(--ink-2)}
 }
 
 code{font-size:13px}
+
+/* Sign-in: the brand panel keeps the deep brand colour in light and dark mode. */
+.auth-aside{background:#154443;color:#fff}
+.auth-aside .logo{color:#fff}
+.auth-points,.auth-foot{color:rgba(255,255,255,.78)}
+.auth-points svg{color:#f2b27a}
