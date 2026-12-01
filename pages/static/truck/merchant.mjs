@@ -50,6 +50,7 @@ function showAuth(mode, options = {}) {
   setTimeout(() => app.querySelector(filledLogin ? '.auth-submit' : options.prefill ? '#login-password' : 'input')?.focus(), 0);
 }
 
+const keptOpen = {};
 function render(force = false) {
   const s = getState();
   if (!s || authMode) return;
@@ -58,7 +59,10 @@ function render(force = false) {
     return;
   }
   deferredRender = false;
+  // Disclosures the merchant opened stay open across re-renders.
+  app.querySelectorAll('details[data-keep]').forEach(d => { keptOpen[d.dataset.keep] = d.open; });
   app.innerHTML = pageHtml();
+  app.querySelectorAll('details[data-keep]').forEach(d => { if (d.dataset.keep in keptOpen) d.open = keptOpen[d.dataset.keep]; });
   foldNotices(app);
   syncTitle();
   fillQR();
@@ -239,7 +243,7 @@ async function action(el) {
     case 'source-new': {
       ui.importTab = 'manual';
       if (ui.route !== 'data') navigate('/data-hub#import');
-      else { render(true); document.getElementById('import')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      else { render(true); const panel = document.getElementById('import'); if (panel) { panel.open = true; panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
       setTimeout(() => document.getElementById('add-title')?.focus({ preventScroll: true }), 350);
       break;
     }

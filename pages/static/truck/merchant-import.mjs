@@ -1,6 +1,6 @@
 // 資料中心「新增品牌資料」區塊：手動輸入、官網 HTML、圖片文字辨識、批次貼上、多個檔案，直接放在頁面上。
 // 頁面會因即時更新整頁重畫，所以輸入中的內容存在 ui.importDraft，已選的檔案先解析成文字存在 ui，重畫後不會消失。
-import { esc, icon } from './client.mjs';
+import { esc, icon, getState } from './client.mjs';
 import { ui, btn } from './merchant-ui.mjs';
 import { SOURCE_TYPES } from './merchant-modals.mjs';
 
@@ -62,8 +62,9 @@ export function importPanel() {
   const tab = IMPORT_TABS.some(([key]) => key === ui.importTab) ? ui.importTab : 'manual';
   const d = draft();
   const panes = { manual: manualPane, html: htmlPane, ocr: ocrPane, batch: batchPane, files: filesPane };
-  return `<section class="panel import-panel" id="import"><div class="panel-head"><div><span class="eyebrow muted">新增資料</span><h2>${icon('plus', 16)} 新增品牌資料</h2></div><span class="muted fine">新增後按「分析」，再到品牌診斷重新建立</span></div>
-    <div class="tabs" role="tablist" aria-label="新增方式">${IMPORT_TABS.map(([key, i, label]) => `<button type="button" role="tab" aria-selected="${key === tab}" class="tab ${key === tab ? 'active' : ''}" data-action="import-tab" data-tab="${key}">${icon(i, 14)} ${label}</button>`).join('')}</div>${panes[tab](d)}</section>`;
+  const open = ui.importOpen || !getState().sources.length;
+  return `<details class="panel import-panel" id="import" data-keep="import"${open ? ' open' : ''}><summary class="panel-head import-summary"><span class="import-plus">${icon('plus', 18)}</span><span><h2>新增品牌資料</h2><span class="muted">手動輸入、官網 HTML、圖片文字辨識、批次貼上或多個檔案</span></span><span class="import-toggle" aria-hidden="true"></span></summary>
+    <div class="tabs" role="tablist" aria-label="新增方式">${IMPORT_TABS.map(([key, i, label]) => `<button type="button" role="tab" aria-selected="${key === tab}" class="tab ${key === tab ? 'active' : ''}" data-action="import-tab" data-tab="${key}">${icon(i, 14)} ${label}</button>`).join('')}</div>${panes[tab](d)}</details>`;
 }
 
 // --- Reading saved web pages in the browser (nothing is fetched from the merchant's website) ---

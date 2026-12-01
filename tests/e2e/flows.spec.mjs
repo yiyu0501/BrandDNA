@@ -54,7 +54,7 @@ test('merchant signs in, builds Brand DNA, drafts with the assistant, confirms a
   await login(page);
   await page.goto('/diagnosis');
   await expect(page.getByText('品牌人格前五名')).toBeVisible();
-  await expect(page.locator('.archetype-grid.top-five .archetype')).toHaveCount(5);
+  await expect(page.locator('.arch-panel > .arch-list .arch-row')).toHaveCount(5);
   await expect(page.locator('.dna-card')).toHaveCount(5);
   await page.getByRole('button',{name:'重新建立 Brand DNA'}).click();
   await expect(page.locator('#toast')).toContainText(/已重新建立|範本/,{timeout:45000});
@@ -343,6 +343,7 @@ test('data center edits, manual publishing metrics feed back, menu and outing ed
   await page.goto('/data-hub');
   // Adding data happens in the panel on the page itself (no 進階匯入 dialog).
   await expect(page.locator('#import')).toBeVisible();
+  if(!(await page.locator('#import').evaluate(el=>el.open)))await page.locator('#import > summary').click();
   await page.locator('#add-title').fill(label);
   await page.locator('#add-file').setInputFiles({name:'brand-story.txt',mimeType:'text/plain',buffer:Buffer.from('溫暖真誠的餐車，透過友善工作支持每一位夥伴。')});
   await expect(page.locator('#add-content')).toHaveValue(/友善工作/);
