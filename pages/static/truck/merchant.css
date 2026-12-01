@@ -639,3 +639,50 @@ small,.fine{font-size:12.5px}
   .live-pill{top:10px;left:10px}.map-truck-tag{left:auto;right:10px;top:10px;bottom:auto;max-width:55%}.map-note{left:10px;right:auto}
 }
 @media (prefers-reduced-motion:reduce){.route-map .route,.route-map .truck .pulse{animation:none}}
+
+/* --- Step 2: shared report strip, folded help, phone tab bar ------------- */
+.stats{gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:18px}
+.stats.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stats .stat{border:0;border-radius:0;box-shadow:none;background:transparent;padding:16px 20px}
+.stats .stat+.stat{border-left:1px solid var(--line)}
+.stats button.stat,.stats a.stat{text-align:left;font:inherit;color:inherit;cursor:pointer}
+.stats button.stat:hover,.stats a.stat:hover{background:var(--surface-2)}
+.stats .stat-icon{background:transparent;color:var(--muted);top:14px;right:14px}
+.stats .stat-number{font-size:28px}
+.tip-panel{background:var(--tint-warm);border-color:color-mix(in srgb,var(--accent) 20%,var(--line))}
+.tip-panel .eyebrow{color:var(--accent-ink)}
+.footer-note .sep{margin:0 7px;color:var(--line-strong)}
+.archetype .unit{font-size:12.5px}
+details.notice.folded{display:block;padding:0}
+details.notice.folded>summary{display:flex;align-items:flex-start;gap:10px;padding:11px 15px;cursor:pointer;list-style:none}
+details.notice.folded>summary::-webkit-details-marker{display:none}
+details.notice.folded>summary .more{margin-left:auto;flex-shrink:0;font-size:13px;font-weight:600;color:var(--brand);white-space:nowrap}
+details.notice.folded>summary .more:after{content:'';display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin:0 2px 3px 6px}
+details.notice.folded[open]>summary .more:after{transform:rotate(-135deg);margin-bottom:0}
+details.notice.folded>p{padding:0 15px 12px 41px;margin:0;color:var(--ink-2)}
+.tabbar{display:none}
+@media (max-width:960px){.stats:not(.three):not(.compact){grid-template-columns:repeat(2,minmax(0,1fr))}.stats:not(.three):not(.compact) .stat:nth-child(odd){border-left:0}.stats:not(.three):not(.compact) .stat:nth-child(n+3){border-top:1px solid var(--line)}}
+@media (max-width:720px){
+  .stats.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stats .stat{padding:13px 14px}.stats .stat-number{font-size:23px}.stats .stat-icon{display:none}
+  .page-heading{flex-direction:column;align-items:stretch;gap:12px}
+  .page-heading>.actions:empty{display:none}
+  .page-heading .actions{justify-content:flex-start}
+  .page-heading .btn{font-size:14px;padding:8px 13px;min-height:40px}
+  .page-heading p{font-size:14px}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:22;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;justify-content:center;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;font-weight:600;border-radius:10px}
+  .tab.active{color:var(--brand)}
+  .tab-count{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--accent);color:#fff;font-size:12px;line-height:18px;text-align:center}
+  .content{padding-bottom:96px}
+  .mobile-menu{display:none!important}
+  /* Calendar on a phone: the month list leads, the grid becomes a coloured overview. */
+  .cols-main:has(.calendar-grid){display:flex;flex-direction:column-reverse}
+  .calendar-grid{min-width:0}
+  .calendar-container{overflow:visible}
+  .calendar-cell{min-height:58px;padding:4px 3px}
+  .calendar-event{font-size:0!important;height:7px;padding:0!important;margin-top:3px;border-radius:4px;min-height:0}
+  .calendar-add{display:none}
+  .calendar-week{font-size:12.5px;padding:8px 0;white-space:nowrap}
+  .menu-row{padding:12px}.menu-title h3{font-size:15.5px}.menu-price{font-size:16px}
+}

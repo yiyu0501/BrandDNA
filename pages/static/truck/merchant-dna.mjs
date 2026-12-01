@@ -22,7 +22,7 @@ export function comparisonPanel(d) {
   const order = { advantage: 0, weaker: 1, similar: 2, unknown: 3 };
   const sorted = [...rows].sort((a, b) => order[a.verdict] - order[b.verdict]);
   const wins = rows.filter(row => row.verdict === 'advantage').length;
-  return `<section class="panel section-space" id="comparison"><div class="panel-head"><div><span class="eyebrow muted">DIFFERENTIATION</span><h2>${icon('star', 16)} 與一般餐車比較 <span class="badge approved">${wins} 項優於一般</span></h2></div><span class="muted fine">「差異化優勢」就是下表中優於一般的項目</span></div>
+  return `<section class="panel section-space" id="comparison"><div class="panel-head"><div><span class="eyebrow muted">差異化</span><h2>${icon('star', 16)} 與一般餐車比較 <span class="badge approved">${wins} 項優於一般</span></h2></div><span class="muted fine">「差異化優勢」就是下表中優於一般的項目</span></div>
     <div class="wide-table"><table class="source-table compare-table"><thead><tr><th>項目</th><th>一般餐車<small>參考基準</small></th><th>本店</th><th>比較</th></tr></thead><tbody>${sorted.map(row => {
       const [label, style] = VERDICT[row.verdict] || VERDICT.unknown;
       return `<tr class="verdict-${esc(row.verdict)}"><td><strong>${esc(row.label)}</strong></td><td class="muted">${esc(row.typical)}</td><td>${esc(row.store)}</td><td><span class="badge ${style}">${label}</span><small class="basis">${BASIS[row.basis] || ''}</small></td></tr>`;

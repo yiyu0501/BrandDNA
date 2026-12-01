@@ -46,7 +46,7 @@ export function guideView() {
   const pct = Math.round(done.size / CHAPTERS.length * 100);
   return `<div class="guide-layout"><aside class="guide-toc panel"><div class="source-progress" style="margin-top:0"><span>學習進度</span><strong>${done.size} / ${CHAPTERS.length}</strong></div><div class="progress-track"><span style="width:${pct}%"></span></div>
     <ol>${CHAPTERS.map((chapter, index) => `<li class="${done.has(chapter.id) ? 'done' : ''}"><a href="#guide-${chapter.id}" data-guide-anchor>${done.has(chapter.id) ? icon('check', 12) : index + 1}<span>${esc(chapter.title.split('：')[0])}</span></a></li>`).join('')}</ol></aside>
-  <div class="guide-main"><section class="panel guide-intro"><span class="eyebrow muted">HANDBOOK</span><h2>第一次使用？照著這份手冊走一遍</h2><p class="body-copy">每一章都會說明這個功能可以做到什麼、怎麼操作，最後有按鈕直接帶你去實際操作。學會了就勾選「我學會了」，進度只存在這台電腦。</p></section>
+  <div class="guide-main"><section class="panel guide-intro"><span class="eyebrow muted">使用手冊</span><h2>第一次使用？照著這份手冊走一遍</h2><p class="body-copy">每一章都會說明這個功能可以做到什麼、怎麼操作，最後有按鈕直接帶你去實際操作。學會了就勾選「我學會了」，進度只存在這台電腦。</p></section>
   ${CHAPTERS.map((chapter, index) => `<section class="panel guide-chapter ${done.has(chapter.id) ? 'done' : ''}" id="guide-${chapter.id}"><div class="guide-head"><span class="guide-icon">${icon(chapter.icon, 19)}</span><div><span class="eyebrow muted">第 ${index + 1} 章</span><h2>${esc(chapter.title)}</h2></div></div>
     <div class="grid cols-2"><div><h3 class="section-title">可以做到</h3><ul class="checklist">${chapter.can.map(item => `<li>${icon('check', 14)}${esc(item)}</li>`).join('')}</ul></div>
     <div><h3 class="section-title">怎麼操作</h3><ol class="guide-steps">${chapter.steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol>${chapter.extra || ''}</div></div>

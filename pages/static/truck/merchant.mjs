@@ -1,7 +1,7 @@
 import { init, getState, dispatch, subscribe, esc, icon, money, sound, uploadPhoto, metaRequest, uploadPublicationJpeg, account, setWorkspace, aiStatus, aiCopy } from './client.mjs';
 import { platformLabel, refreshMeta, publicationJpeg } from './merchant-meta.mjs';
 import { shiftCalendar, shortOrderNumber, CANCEL_REASONS } from './secondary.mjs';
-import { ui, routes, btn, toast, store, remember, copyText, downloadBlob, orderUrl, taipeiToday } from './merchant-ui.mjs';
+import { ui, routes, btn, toast, store, remember, copyText, downloadBlob, orderUrl, taipeiToday, foldNotices } from './merchant-ui.mjs';
 import { pageHtml } from './merchant-views.mjs';
 import { authScreen, rememberAccount, forgetAccount, savedPassword, forgetPassword } from './merchant-auth.mjs';
 import { findNotification, markRead, notifications } from './merchant-notify.mjs';
@@ -59,6 +59,7 @@ function render(force = false) {
   }
   deferredRender = false;
   app.innerHTML = pageHtml();
+  foldNotices(app);
   syncTitle();
   fillQR();
   syncStickyOffset();

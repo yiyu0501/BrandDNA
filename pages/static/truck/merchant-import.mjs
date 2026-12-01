@@ -35,7 +35,7 @@ function htmlPane(d) {
   const files = ui.htmlFiles || [];
   const ok = files.filter(file => !file.error);
   return `<form id="import-html-form" class="import-pane"><div class="html-import">
-    <aside class="howto-card" aria-label="取得官網 HTML 的三個步驟"><span class="eyebrow muted">HOW TO</span><h3>三步驟取得官網 HTML</h3><ol>
+    <aside class="howto-card" aria-label="取得官網 HTML 的三個步驟"><span class="eyebrow muted">操作步驟</span><h3>三步驟取得官網 HTML</h3><ol>
       <li><b>1</b><div><strong>用電腦打開官網</strong><p>開到想匯入的那一頁，例如「關於我們」或「菜單」。</p></div></li>
       <li><b>2</b><div><strong>按 <kbd>Ctrl</kbd> + <kbd>S</kbd> 存檔</strong><p>Mac 按 <kbd>⌘</kbd> + <kbd>S</kbd>。存檔類型選「網頁，完整」，存到桌面。</p></div></li>
       <li><b>3</b><div><strong>把 .html 檔拖進右邊</strong><p>同時產生的資料夾不用上傳。想匯入多頁就重複 1、2，再一次選多個檔案。</p></div></li></ol>
@@ -62,7 +62,7 @@ export function importPanel() {
   const tab = IMPORT_TABS.some(([key]) => key === ui.importTab) ? ui.importTab : 'manual';
   const d = draft();
   const panes = { manual: manualPane, html: htmlPane, ocr: ocrPane, batch: batchPane, files: filesPane };
-  return `<section class="panel import-panel" id="import"><div class="panel-head"><div><span class="eyebrow muted">ADD DATA</span><h2>${icon('plus', 16)} 新增品牌資料</h2></div><span class="muted fine">新增後按「分析」，再到品牌診斷重新建立</span></div>
+  return `<section class="panel import-panel" id="import"><div class="panel-head"><div><span class="eyebrow muted">新增資料</span><h2>${icon('plus', 16)} 新增品牌資料</h2></div><span class="muted fine">新增後按「分析」，再到品牌診斷重新建立</span></div>
     <div class="tabs" role="tablist" aria-label="新增方式">${IMPORT_TABS.map(([key, i, label]) => `<button type="button" role="tab" aria-selected="${key === tab}" class="tab ${key === tab ? 'active' : ''}" data-action="import-tab" data-tab="${key}">${icon(i, 14)} ${label}</button>`).join('')}</div>${panes[tab](d)}</section>`;
 }
 

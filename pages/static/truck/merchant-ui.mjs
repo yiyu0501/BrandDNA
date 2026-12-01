@@ -82,6 +82,36 @@ export const btn = (text, action, cls = '', extra = '') =>
   `<button type="button" class="btn ${cls}" data-action="${action}" ${extra}>${text}</button>`;
 export const empty = (heading, desc, action = 'post-new', label = '新增貼文') =>
   `<div class="empty">${icon('leaf', 30)}<h3>${heading}</h3><p>${desc}</p>${action ? btn(label, action, 'soft') : ''}</div>`;
+// Long help notices fold to their first sentence; the rest opens on demand (help lives at the edges, not in the way).
+const openNotices = new Set();
+export function foldNotices(root) {
+  root.querySelectorAll('.content .notice').forEach(note => {
+    if (note.closest('.modal') || note.matches('.outing-warn,[hidden]') || note.querySelector('a,button,input,select,textarea')) return;
+    const span = [...note.children].find(el => el.tagName === 'SPAN');
+    const text = span?.textContent.trim() || '';
+    if (!span || text.length < 70) return;
+    const cut = text.search(/[。！？]/);
+    if (cut < 0 || cut > 60 || cut >= text.length - 2) return;
+    const key = text.slice(0, 40);
+    const details = document.createElement('details');
+    details.className = `${note.className} folded`;
+    details.open = openNotices.has(key);
+    const summary = document.createElement('summary');
+    const icon = note.querySelector('svg');
+    if (icon) summary.append(icon);
+    const head = document.createElement('span');
+    head.textContent = text.slice(0, cut + 1);
+    const more = document.createElement('span');
+    more.className = 'more';
+    more.textContent = '說明';
+    summary.append(head, more);
+    const body = document.createElement('p');
+    body.textContent = text.slice(cut + 1).trim();
+    details.append(summary, body);
+    details.addEventListener('toggle', () => details.open ? openNotices.add(key) : openNotices.delete(key));
+    note.replaceWith(details);
+  });
+}
 export const info = (text, sea = false) => `<div class="notice ${sea ? 'sea' : ''}">${icon('leaf', 16)}<span>${text}</span></div>`;
 export function toast(message, error = false) {
   const el = document.getElementById('toast');

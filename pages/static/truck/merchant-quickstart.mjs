@@ -71,7 +71,7 @@ export function quickStart(s) {
   const tab = QUICK_TABS.some(([key]) => key === ui.quickTab) ? ui.quickTab : fallback;
   const counts = { pillar: (s.diagnosis.pillars || []).reduce((sum, pillar) => sum + (pillar.topics?.length || 0), 0), trend: s.trends?.items?.length || 0, season: s.trends?.seasonal?.length || 0, ops: TOPICS.length };
   const panes = { pillar: pillarPane, trend: trendPane, season: seasonPane, ops: opsPane };
-  return `<section class="panel quick-start"><div class="panel-head"><div><span class="eyebrow muted">QUICK START</span><h2 style="margin:6px 0 0">這次要發什麼？</h2></div><ul class="checklist inline">${[ui.ai?.enabled ? 'AI 依品牌五大面向撰寫' : '套用品牌語氣範本', '店家確認後才會發布'].map(text => `<li>${icon('check', 13)}${text}</li>`).join('')}</ul></div>
+  return `<section class="panel quick-start"><div class="panel-head"><div><span class="eyebrow muted">快速開始</span><h2 style="margin:6px 0 0">這次要發什麼？</h2></div><ul class="checklist inline">${[ui.ai?.enabled ? 'AI 依品牌五大面向撰寫' : '套用品牌語氣範本', '店家確認後才會發布'].map(text => `<li>${icon('check', 13)}${text}</li>`).join('')}</ul></div>
     <div class="tabs" role="tablist" aria-label="主題類別">${QUICK_TABS.map(([key, i, label]) => `<button type="button" role="tab" aria-selected="${key === tab}" class="tab ${key === tab ? 'active' : ''}" data-action="quick-tab" data-tab="${key}">${icon(i, 14)} ${label}${counts[key] ? ` <small>${counts[key]}</small>` : ''}</button>`).join('')}</div>
     <div class="qs-pane">${panes[tab](s)}</div></section>`;
 }
