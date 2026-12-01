@@ -5,6 +5,7 @@ import { ui, dateLabel, badge, btn, toast, initial, TOPICS, topicLabel } from '.
 import { trendWarning } from './merchant-quickstart.mjs';
 import { labelField, defaultLabel, swatches, allLabels } from './merchant-labels.mjs';
 import { libTag } from './merchant-dna.mjs';
+import { previewTiming } from './outing-timing.mjs';
 
 export const modalRoot = document.getElementById('modal-root');
 let preview = null;
@@ -191,8 +192,19 @@ export function scheduleModal(id) {
   const d = new Date(Date.now() + 86400000).toLocaleString('sv-SE', { timeZone: 'Asia/Taipei' }).slice(0, 16).replace(' ', 'T');
   openModal(
     '安排貼文排程',
-    `<form id="schedule-form" data-id="${esc(id)}" data-version="${esc(p.meta?.version || '')}"><div class="notice sea">${icon('check', 16)}已確認：${esc(p.title)}${p.meta ? ` · ${esc(platformLabel(p.platform))} · ${esc(p.meta.accountName)}` : ''}</div><div class="field"><label for="schedule-at">發布日期與時間（台灣時間）</label><input type="datetime-local" id="schedule-at" value="${esc(d)}" required><small>只能選未來的時間。${p.meta ? `時間到會由工作台發布至 ${esc(p.meta.accountName)}，瀏覽器可關閉。` : '排程會顯示在行事曆；尚未連結 Meta 時，時間到請自行發布後標記。'}</small></div>${labelField(defaultLabel(getState(), 'post', p))}<div class="modal-actions">${btn('取消', 'modal-close')}<button class="btn primary" type="submit">${icon('calendar', 14)}確認排程</button></div></form>`,
+    `<form id="schedule-form" data-id="${esc(id)}" data-version="${esc(p.meta?.version || '')}"><div class="notice sea">${icon('check', 16)}已確認：${esc(p.title)}${p.meta ? ` · ${esc(platformLabel(p.platform))} · ${esc(p.meta.accountName)}` : ''}</div><div class="field"><label for="schedule-at">發布日期與時間（台灣時間）</label><input type="datetime-local" id="schedule-at" value="${esc(d)}" required><small>只能選未來的時間。${p.meta ? `時間到會由工作台發布至 ${esc(p.meta.accountName)}，瀏覽器可關閉。` : '排程會顯示在行事曆；尚未連結 Meta 時，時間到請自行發布後標記。'}</small></div><div id="schedule-warning" class="notice outing-warn" role="status" hidden></div>${labelField(defaultLabel(getState(), 'post', p))}<div class="modal-actions">${btn('取消', 'modal-close')}<button class="btn primary" type="submit">${icon('calendar', 14)}確認排程</button></div></form>`,
   );
+  // An outing preview scheduled after the next stall has started reaches people too late: say so while choosing the time.
+  const input = document.getElementById('schedule-at');
+  const warning = document.getElementById('schedule-warning');
+  const check = () => {
+    const local = input.value ? new Date(`${input.value}:00+08:00`).toISOString() : '';
+    const late = local ? previewTiming(p, getState().stalls, local, new Date().toISOString()) : null;
+    warning.hidden = !late;
+    warning.innerHTML = late ? `${icon('calendar', 16)}<span>${esc(late.message)}</span>` : '';
+  };
+  input.addEventListener('input', check);
+  check();
 }
 /** Add or edit a custom calendar label (the built-in 出攤／貼文 stay as they are). */
 export function labelModal(id = '') {

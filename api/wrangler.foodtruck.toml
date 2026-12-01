@@ -25,7 +25,6 @@ TRUCK_AI_MONTHLY_BUDGET_USD = "2"
 #   OPENAI_API_KEY           enables the AI assistant (without it the workspace uses built-in templates)
 #   TRUCK_FLAGSHIP_PASSWORD  initial password of the 海海人生 account (only read when the account is first created)
 # Configure the values below only on the approved deployment.
-# TRUCK_MERCHANT_AUTH = "required"
 # TRUCK_PUBLIC_ORIGIN = "https://your-workspace.example"
 # META_APP_ID = ""
 # META_GRAPH_VERSION = "v27.0"

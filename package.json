@@ -14,7 +14,10 @@
     "render:pages": "node scripts/render-static.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "dev:api": "cd api && wrangler dev --local --show-interactive-dev-session false --config wrangler.toml --port 8787",
-    "dev:pages": "cd pages && wrangler pages dev public --show-interactive-dev-session false --port 8788",
+    "dev:pages": "cd pages && wrangler pages dev public --show-interactive-dev-session false --port 8788 --binding API_WORKER_ORIGIN=http://127.0.0.1:8787 --binding LEGACY_API_WORKER_ORIGIN=http://127.0.0.1:8787",
+    "d1:migrate:foodtruck:local": "cd api && wrangler d1 migrations apply branddna-foodtruck-db --local --config wrangler.foodtruck.toml",
+    "dev:foodtruck:api": "cd api && wrangler dev --local --config wrangler.foodtruck.toml --show-interactive-dev-session false --port 8787 --inspector-port 9331",
+    "dev:foodtruck:pages": "npm run render:pages && cd pages && wrangler pages dev public --show-interactive-dev-session false --port 8788 --binding API_WORKER_ORIGIN=http://127.0.0.1:8787 --binding LEGACY_API_WORKER_ORIGIN=http://127.0.0.1:8787",
     "cloudflare:init": "python dev.py cloudflare-init",
     "deploy:all": "python dev.py deploy",
     "deploy:api": "cd api && wrangler deploy --config wrangler.toml",
@@ -23,12 +26,13 @@
     "d1:migrate:remote": "cd api && wrangler d1 migrations apply branddna-demo-db --remote --config wrangler.toml"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "latest",
+    "@cloudflare/workers-types": "5.20261117.1",
     "@playwright/test": "^1.64.1",
+    "miniflare": "4.20260730.0",
     "nunjucks": "^3.2.4",
     "qrcode-generator": "^2.0.4",
     "typescript": "^5.8.3",
-    "wrangler": "^4.20.0"
+    "wrangler": "4.164.0"
   },
   "overrides": {
     "esbuild": "^0.28.1",

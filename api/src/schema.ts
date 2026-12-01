@@ -10,7 +10,6 @@ export interface Env {
   /** Food-truck workspace (Durable Object). Without it the truck API falls back to the D1 row. */
   TRUCK_WORKSPACE?: DurableObjectNamespace;
   ENVIRONMENT?: string;
-  TRUCK_MERCHANT_AUTH?: string;
   TRUCK_MERCHANT_KEY?: string;
   TRUCK_PUBLIC_ORIGIN?: string;
   /** Initial password of the flagship account (海海人生); only used when the account is first created. */

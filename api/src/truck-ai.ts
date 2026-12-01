@@ -1,6 +1,6 @@
 import { OpenAIAdapter, type JsonSchemaFormat } from "./adapters/openai";
 import { HttpError, type AppContext, type Env, type JsonRecord, type JsonValue } from "./schema";
-import { AI_BASELINE_IDS, ARCHETYPE_IDS, AUDIENCE_IDS, TONE_IDS, TOPICS, isSoldOut, taipeiDate, type TrendSource, type TruckState } from "./routes/truck";
+import { AI_BASELINE_IDS, ARCHETYPE_IDS, AUDIENCE_IDS, TONE_IDS, TOPICS, isSoldOut, taipeiDate, upcomingStalls, type TrendSource, type TruckState } from "./routes/truck";
 import { AUDIENCES, BASELINE, TONES } from "../../pages/static/truck/brand-libraries.mjs";
 
 /**
@@ -56,7 +56,7 @@ function brandBrief(state: TruckState, now: string): JsonRecord {
       toneNote: state.diagnosis.toneNote, audience: state.diagnosis.audience, differentiation: state.diagnosis.differentiation, pillars: state.diagnosis.pillars.map(p => p.title)
     } : null,
     menu: state.menu.filter(item => item.available).slice(0, 20).map(item => ({ name: item.name, price: item.price, description: item.description, soldOutToday: isSoldOut(item, now) })),
-    upcomingStalls: state.stalls.filter(stall => stall.date >= today).slice(0, 3).map(stall => ({ date: stall.date, start: stall.start, end: stall.end, title: stall.title, location: stall.location })),
+    upcomingStalls: upcomingStalls(state, now).slice(0, 3).map(stall => ({ date: stall.date, start: stall.start, end: stall.end, title: stall.title, location: stall.location })),
     activeOffers: state.coupons.filter(coupon => coupon.active && !coupon.memberIds && (!coupon.expiresAt || coupon.expiresAt > now)).slice(0, 3).map(coupon => ({ code: coupon.code, label: coupon.label }))
   };
 }

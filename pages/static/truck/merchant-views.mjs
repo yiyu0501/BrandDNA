@@ -12,6 +12,7 @@ import { SOURCE_TYPES } from './merchant-modals.mjs';
 import { festiveMark } from './festive.mjs';
 import { importPanel } from './merchant-import.mjs';
 import { quickStart } from './merchant-quickstart.mjs';
+import { upcomingStalls, stallStartMs, stallDay } from './outing-timing.mjs';
 import { libTag, comparisonPanel } from './merchant-dna.mjs';
 
 export { logo };
@@ -109,31 +110,47 @@ function onboarding(s) {
     <div class="onboarding-steps">${steps.map(([key, url, label, ok, note], index) => `<a class="onboarding-step ${ok ? 'done' : ''}" href="${url}"><span class="step-dot">${ok ? icon('check', 12) : index + 1}</span><span><strong>${label}</strong><small>${note}</small></span></a>`).join('')}</div></section>`;
 }
 export function dashboard() {
-  const s = getState(),
-    pending = s.posts.filter(p => p.status === 'draft'),
-    scheduled = s.posts.filter(p => p.status === 'scheduled'),
-    today = taipeiToday(),
-    todayOrders = s.orders.filter(o => o.status !== 'cancelled' && new Date(Date.parse(o.createdAt) + 8 * 3600000).toISOString().slice(0, 10) === today),
-    overdue = scheduled.filter(p => isOverdue(p)),
-    weekMembers = s.members.filter(m => (daysAgo(m.createdAt) ?? 99) < 7).length;
-  const next = [...s.stalls].filter(e => e.date >= today).sort((a, b) => `${a.date}${a.start}`.localeCompare(`${b.date}${b.start}`))[0];
-  const top = [...s.archetypes].sort((a, b) => b.score - a.score)[0];
-  const analyzed = s.sources.filter(x => x.status === 'analyzed').length;
-  const nowIso = new Date().toISOString();
-  const nextPost = [...scheduled].filter(p => String(p.scheduledAt) > nowIso).sort((a, b) => String(a.scheduledAt).localeCompare(String(b.scheduledAt)))[0];
-  const completedToday = todayOrders.filter(o => o.status === 'completed');
+  // The truck is the hero (Tesla-app pattern): next stop, a few facts, the daily controls, then today and the coming stops.
+  const s = getState(), today = taipeiToday(), nowIso = new Date().toISOString();
+  const ordering = s.settings?.ordering || {};
+  const pending = s.posts.filter(p => p.status === 'draft');
+  const todayOrders = s.orders.filter(o => o.status !== 'cancelled' && new Date(Date.parse(o.createdAt) + 8 * 3600000).toISOString().slice(0, 10) === today);
+  const newOrders = s.orders.filter(o => o.status === 'new').length; // waiting to be accepted, whatever day they came in
+  const weekMembers = s.members.filter(m => (daysAgo(m.createdAt) ?? 99) < 7).length;
+  const onMenu = s.menu.filter(m => m.available && m.soldOutOn !== today).length;
+  const stalls = upcomingStalls(s.stalls, nowIso).slice(0, 3);
+  // A stall's preview is a scheduled outing post that goes out before that stall starts.
+  const previewFor = stall => s.posts.filter(p => p.topicKey === 'stall' && p.status === 'scheduled' && String(p.scheduledAt) > nowIso && Date.parse(p.scheduledAt) < stallStartMs(stall))
+    .sort((a, b) => String(a.scheduledAt).localeCompare(String(b.scheduledAt)))[0];
+  const next = stalls[0], nextPreview = next && previewFor(next);
+  const when = stall => stall.date === today ? '今天' : dateLabel(stall.date);
+  const clock = iso => new Date(Date.parse(iso) + 8 * 3600000).toISOString().slice(11, 16);
   const cover = s.brand.coverImage;
-  const flow = [['整理資料', '/data-hub', analyzed > 0], ['品牌診斷', '/diagnosis', s.diagnosis.status === 'ready'], ['產生貼文', '/generate', s.posts.some(p => p.status !== 'draft')], ['確認排程', '/calendar', scheduled.length > 0]];
-  const current = flow.findIndex(step => !step[2]);
-  return `${onboarding(s)}${assistantBanner(s, true)}<div class="stats">${stat('今日訂單', todayOrders.length, `已完成營收 ${money(completedToday.reduce((sum, o) => sum + Number(o.total || 0), 0))}`, 'shopping-bag')}${stat('待確認草稿', pending.length, '確認後才能發布或排程', 'pen')}${stat('已排程貼文', scheduled.length, overdue.length ? `<span class="warn-text">${overdue.length} 則時間已過、尚未發布</span>` : nextPost ? `下一則 ${dateLabel(nextPost.scheduledAt, { hour: '2-digit', minute: '2-digit' })}` : '目前沒有排程', 'calendar')}${stat('會員', s.members.length, `本週新增 ${weekMembers} 位`, 'users')}</div>
-  <div class="hero-grid"><section class="hero ${cover ? '' : 'no-photo'}">${cover ? `<img class="hero-photo" src="${esc(cover)}" fetchpriority="high" alt="${esc(s.brand.name)}">` : ''}<div><span class="eyebrow">NEXT POST</span><h2>要出車了嗎？<br>先發一則預告。</h2><p>出車前一天貼出時間和地點，<br>想來的人比較好安排。</p>${btn(`寫出車預告 ${arrow()}`, 'post-new', '', 'data-topic="本週出車預告：時間、地點與預訂方式" data-key="stall"')}</div><span class="hero-label">${esc(s.brand.name)}</span></section>
-  <section class="stall-card"><div class="stall-top"><strong>下一場出車</strong><span class="badge neutral">${next ? (next.date === today ? '今天' : dateLabel(next.date)) : '未安排'}</span></div>${next ? `<div class="stall-date"><div class="date-box"><strong>${new Date(next.date + 'T12:00:00').getDate()}</strong><small>${dateLabel(next.date, { month: 'short' })}</small></div><div><div class="stall-name">${esc(next.title)}</div><div class="info">${icon('clock', 12)}${esc(next.start)} – ${esc(next.end)}</div><div class="info">${icon('map-pin', 12)}${esc(next.location)}</div></div></div><div class="stall-bottom"><span>記得提前發預告</span><a href="/calendar">查看行事曆 ${arrow()}</a></div>` : `<div class="empty" style="padding:24px 10px">還沒有安排出車<p><a class="text-link" href="/calendar">前往新增 ${arrow()}</a></p></div>`}</section></div>
-  <div class="workflow"><span class="workflow-label">操作流程</span>${flow.map(([label, url, ok], i) => `<a class="workflow-step ${i === current ? 'current' : ''}" href="${url}"><span class="step-dot">${ok ? icon('check', 12) : i + 1}</span>${label}${i < 3 ? `<span class="workflow-chevron">${icon('chevron', 11)}</span>` : ''}</a>`).join('')}</div>
-  <div class="grid cols-main dashboard-lower"><section class="panel"><div class="panel-head"><div><span class="eyebrow">DRAFTS</span><h2>待確認的貼文 <span class="badge draft">${pending.length} 則</span></h2></div><a class="text-link" href="/generate">全部貼文 ${arrow()}</a></div>${pending.length ? `<div class="draft-grid">${pending.slice(0, 2).map(postCard).join('')}</div>` : empty('目前沒有待確認的草稿', '可以到貼文工作區產生新的草稿。', 'post-new', '新增貼文')}</section>
-  <section class="panel"><div class="panel-head"><h2>品牌人格</h2><a href="/diagnosis" class="text-link" aria-label="查看品牌診斷">${arrow()}</a></div>${s.diagnosis.status === 'ready' ? `<div class="dna-summary"><img class="dna-symbol" src="/static/archetypes/${esc(top?.id || 'caregiver')}.svg" alt="品牌人格插畫"><div><small>BRAND ARCHETYPE</small><strong>${esc(top?.label || '')}</strong><div class="tags">${(s.diagnosis.tone || []).slice(0, 3).map(t => libTag(t, 'tone')).join('')}</div></div></div><p class="brand-description">${esc(s.diagnosis.positioning)}</p>` : `<p class="body-copy">還沒有建立 Brand DNA。先到資料中心補充品牌介紹，再到品牌診斷建立。</p>`}<div class="source-progress"><span>來源分析進度</span><strong>${analyzed} / ${s.sources.length} 已分析</strong></div><div class="progress-track"><span style="width:${s.sources.length ? (analyzed / s.sources.length) * 100 : 0}%"></span></div><div style="margin-top:12px"><a class="text-link" href="/data-hub">補充品牌資料 ${arrow()}</a></div></section></div>
-  <div class="grid cols-2 section-space"><section class="panel"><div class="panel-head"><h2>近期行程</h2><a class="text-link" href="/calendar">查看日曆 ${arrow()}</a></div>${[...s.stalls.filter(e => e.date >= today).slice(0, 2).map(e => ({ icon: 'truck', title: e.title, date: e.date, detail: `${e.start} · ${e.location}`, type: '出攤' })), ...scheduled.slice(0, 2).map(p => ({ icon: 'pen', title: p.title, date: p.scheduledAt, detail: p.platform === 'instagram' ? 'Instagram 貼文' : 'Facebook 貼文', type: p.meta ? 'Meta 排程' : '排程貼文' }))].map(e => `<div class="row-item"><span class="row-icon">${icon(e.icon, 16)}</span><div class="row-main"><strong>${esc(e.title)}</strong><p>${dateLabel(e.date)} · ${esc(e.detail)}</p></div><span class="badge neutral">${e.type}</span></div>`).join('') || '<p class="body-copy">還沒有安排行程。</p>'}</section>
-  <section class="panel activity-feed"><div class="panel-head"><h2>最近動態</h2><span class="eyebrow">ACTIVITY</span></div>${s.activity.slice(0, 4).map(a => `<div class="row-item"><span class="row-icon">${icon(a.type?.includes('order') ? 'shopping-bag' : a.type === 'assistant' ? 'bulb' : a.type === 'campaign' ? 'send' : 'check', 14)}</span><div class="row-main"><strong>${esc(a.text)}</strong><p>${dateLabel(a.date, { hour: '2-digit', minute: '2-digit' })}</p></div></div>`).join('') || '<p class="body-copy">還沒有操作紀錄。</p>'}</section></div>`;
+  const hero = `<section class="th-hero${cover ? '' : ' no-photo'}">${cover ? `<img src="${esc(cover)}" fetchpriority="high" alt="${esc(s.brand.name)}">` : ''}
+    <span class="th-pill${ordering.paused ? '' : ' live'}"><i aria-hidden="true"></i>${ordering.paused ? '已暫停線上接單' : '線上接單中'}</span>
+    <div class="th-status"><small>${next ? '下一站' : '還沒有排出車'}</small><h2>${next ? esc(next.location) : '安排下一場出車'}</h2><p>${next ? `${when(next)} ${esc(next.start)}–${esc(next.end)}` : '排好時間地點，才能發出車預告。'}</p></div></section>`;
+  const facts = `<div class="th-facts">
+    <div class="${next && !nextPreview ? 'warn' : ''}"><b>${!next ? '—' : nextPreview ? clock(nextPreview.scheduledAt) : '還沒排'}</b><span>${nextPreview ? `預告 ${esc(dateLabel(nextPreview.scheduledAt))}發` : '出車預告'}</span></div>
+    <div><b>${onMenu} 道</b><span>上架中的餐點</span></div>
+    <div><b>${todayOrders.length} 筆</b><span>今天的訂單</span></div></div>`;
+  const ctl = (label, iconName, attrs, extra = '') => `<${attrs.startsWith('href') ? 'a' : 'button type="button"'} class="th-ctl${extra}" ${attrs}><span class="ic">${icon(iconName, 22)}</span>${label}</${attrs.startsWith('href') ? 'a' : 'button'}>`;
+  const controls = `<div class="th-controls">
+    ${ctl('寫預告', 'pen', `data-action="post-new" data-topic="${esc(TOPICS[0].topic)}" data-key="stall"`, ' primary')}
+    ${ctl(ordering.paused ? '恢復接單' : '暫停接單', 'shopping-bag', `data-action="ordering-toggle" aria-pressed="${!ordering.paused}"`)}
+    ${ctl('菜單', 'menu', 'href="/menu"')}
+    ${ctl('點餐頁', 'qr', `href="${esc(orderPath())}" target="_blank" rel="noopener"`)}</div>`;
+  const row = (href, title, note, n, hot) => `<a class="th-row" href="${href}"><span><b>${title}</b><small>${note}</small></span><span class="n${hot ? ' hot' : ''}">${n}</span></a>`;
+  const todayBlock = `<section class="th-block" aria-label="今天"><h3>今天</h3>
+    ${row('/orders', '新訂單', newOrders ? '還沒接單，點進去處理' : '都處理了', newOrders, newOrders > 0)}
+    ${row('/generate', '待確認的貼文', pending.length ? esc(pending[0].title) : '沒有待確認的草稿', pending.length, false)}
+    ${row('/members', '會員', `這週多了 ${weekMembers} 位`, s.members.length, false)}</section>`;
+  const trip = stalls.length ? `<section class="th-block" aria-label="接下來的行程"><h3>接下來的行程</h3>${stalls.map(st => {
+    const pv = previewFor(st);
+    return `<div class="th-stop"><div class="d"><b>${Number(st.date.slice(8, 10))}</b>週${esc(stallDay(st).slice(-2, -1))}</div><p>${esc(st.location)}<br><small>${when(st)} ${esc(st.start)}–${esc(st.end)}</small></p><span class="th-tag${pv ? ' ok' : ''}">${pv ? '預告已排' : '待排預告'}</span></div>`;
+  }).join('')}<a class="th-more" href="/calendar">看完整行事曆</a></section>` : '';
+  return `${onboarding(s)}${assistantBanner(s, true)}<div class="truck-home">${hero}${facts}${controls}${todayBlock}${trip}</div>`;
 }
+
 export function sourceLabel(type) {
   return Object.fromEntries([...SOURCE_TYPES, ['official', '官方介紹'], ['text', '文字檔案'], ['image', '圖片素材']])[type] || type;
 }

@@ -201,7 +201,7 @@ python dev.py verify https://<your-pages-project>.pages.dev --api-origin https:/
 
 1. 在 Meta 準備 App 和測試資產。Instagram 配置使用 Unified Login，選擇專業帳號和商務資產組合，並加入內容發布及成效權限。Facebook 使用獨立的 Facebook Login for Business 配置，權杖類型選 User Access Token，授予 `pages_show_list`、`pages_read_engagement`、`pages_manage_posts`、`read_insights`，並確認粉專有發文與分析任務。
 2. 兩套配置都登記同一個精確 HTTPS 回呼網址 `https://<工作台網域>/api/truck/meta/callback`。回呼在 Pages 網域，API 由既有 Pages 代理轉給餐車 Worker。以實際測試站與正式站各自的網址設定。
-3. 在 `api/wrangler.foodtruck.toml` 填入 `TRUCK_PUBLIC_ORIGIN`、`TRUCK_MERCHANT_AUTH=required`、`META_APP_ID`、`META_GRAPH_VERSION`（程式以 v27.0 驗收）及 `META_IG_CONFIG_ID`、`META_FB_CONFIG_ID` 中要啟用的平台。網域只填 HTTPS origin。
+3. 在 `api/wrangler.foodtruck.toml` 填入 `TRUCK_PUBLIC_ORIGIN`（商家登入一律開啟，不需另外設定）、`META_APP_ID`、`META_GRAPH_VERSION`（程式以 v27.0 驗收）及 `META_IG_CONFIG_ID`、`META_FB_CONFIG_ID` 中要啟用的平台。網域只填 HTTPS origin。
 4. 透過 Worker secrets 管理 `META_APP_SECRET` 與 `TRUCK_MERCHANT_KEY`。商家登入金鑰應使用獨立的高熵隨機字串，至少 32 字元。變更 App secret 之後重新授權已選的帳號。商家啟用後，顧客點餐維持公開；商家狀態、上傳、操作與即時更新需要登入。
 5. 若要驗證 Unified Login 的 webhook，設定 Worker secret `META_WEBHOOK_VERIFY_TOKEN` 為至少 32 字元的獨立隨機字串。部署後，在 Meta 設定 HTTPS 端點 `https://<工作台網域>/api/truck/meta/webhook`。端點驗證 Meta 簽章，成效仍透過定期同步讀取。
 6. 經核准後，建置並部署餐車 Worker 與 Pages。既有 `0004_truck_media.sql` 需已套用，Meta 連線及工作佇列表由既有 Durable Object 初始化。沒有新增 D1 migration 或外部排程服務。

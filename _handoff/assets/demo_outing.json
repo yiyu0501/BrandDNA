@@ -1,0 +1,13 @@
+{
+  "demo": true,
+  "truckName": "巷口三明治餐車（虛構）",
+  "outingDate": "2026-11-21",
+  "timeZone": "Asia/Taipei",
+  "startTime": "11:30",
+  "endTime": "14:00",
+  "location": "河畔市集 A12（虛構）",
+  "featuredItem": "烤雞酸種三明治",
+  "priceTwd": 150,
+  "postNote": "售完為止",
+  "tone": "自然、簡短"
+}
