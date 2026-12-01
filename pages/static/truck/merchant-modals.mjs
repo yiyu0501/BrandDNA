@@ -5,7 +5,7 @@ import { ui, dateLabel, badge, btn, toast, initial, TOPICS, topicLabel } from '.
 import { trendWarning } from './merchant-quickstart.mjs';
 import { labelField, defaultLabel, swatches, allLabels } from './merchant-labels.mjs';
 import { libTag } from './merchant-dna.mjs';
-import { previewTiming } from './outing-timing.mjs';
+import { previewTiming, upcomingStalls, stallDay } from './outing-timing.mjs';
 
 export const modalRoot = document.getElementById('modal-root');
 let preview = null;
@@ -57,13 +57,20 @@ function trendCouponFields(offer) {
     <div class="field"><label for="trend-coupon-label">優惠說明（顧客會看到）</label><input id="trend-coupon-label" maxlength="60" value="${esc(offer.label)}"></div>
     <small>公開折扣碼：任何顧客結帳時輸入就能用，時事熱度過了可以到「會員管理 → 折扣碼」停用。</small></fieldset>`;
 }
+// Which outing an outing preview announces, so the merchant can check it before generating.
+function outingTarget(s) {
+  const stall = upcomingStalls(s.stalls, new Date().toISOString())[0];
+  return stall
+    ? `<p class="outing-target">${icon('map-pin', 15)}<span>這篇預告的出攤：<b>${esc(stall.location)}</b>，${esc(stallDay(stall))} ${esc(stall.start)}–${esc(stall.end)}</span></p>`
+    : `<p class="outing-target warn">${icon('calendar', 15)}<span>還沒有排下一場出攤，預告裡不會有時間地點。可以先到行事曆新增出攤。</span></p>`;
+}
 export function newPost(topic = '', topicKey = '', trendId = '', hookId = '') {
   const s = getState();
   const trend = trendId ? s.trends?.items?.find(item => item.id === trendId) : null;
   const hook = trend && hookId ? trend.hooks?.find(item => item.id === hookId) : null;
   openModal(
     hook ? '用時事梗建立貼文' : '建立貼文',
-    `<form id="generate-form" data-topic-key="${esc(topicKey)}" data-trend-id="${esc(trend ? trendId : '')}" data-hook-id="${esc(hook ? hookId : '')}">${trend ? trendWarning({ title: trend.title, riskLevel: trend.riskLevel, riskNote: trend.riskNote, sources: trend.sources }, true) : ''}${hook ? `<div class="trend-hook chosen"><span class="eyebrow muted">這次的梗</span><strong>「${esc(hook.title)}」</strong><p>${esc(hook.angle)}</p></div>${hook.offer ? trendCouponFields(hook.offer) : ''}` : ''}<div class="notice sea">${icon('sparkles', 16)}<span>${ui.ai?.enabled ? 'AI 會依目前的品牌診斷、菜單和出攤行程寫草稿，之後可以再改。' : '會依目前的品牌診斷和菜單產生草稿範本，之後可以再改。'}</span></div><div class="field"><label for="post-platform">發布平台</label><select id="post-platform"><option value="instagram">Instagram</option><option value="facebook">Facebook</option></select></div><div class="field"><label for="post-topic">想分享的主題</label><textarea id="post-topic" required maxlength="500" placeholder="例如：週末要出車，想邀請大家來吃海陸炒泡麵，也分享夥伴們的努力。">${esc(topic)}</textarea><div class="tags">${TOPICS.slice(0, 6).map(t => `<button type="button" class="tag tag-button" data-action="topic-fill" data-topic="${esc(t.topic)}" data-key="${t.key}">${esc(t.label)}</button>`).join('')}</div></div>${s.diagnosis.status === 'ready' ? `<div class="field"><label>目前的品牌定位</label><p class="body-copy">${esc(s.diagnosis.positioning)}</p><div class="tags">${s.diagnosis.tone.map(t => libTag(t, 'tone')).join('')}</div></div>` : `<div class="notice">${icon('info', 16)}<span>還沒有建立 Brand DNA，草稿會比較通用。可以先到資料中心補充品牌資料。</span></div>`}<div class="modal-actions">${btn('取消', 'modal-close')}<button class="btn primary" type="submit">${icon('sparkles', 14)}產生草稿</button></div></form>`,
+    `<form id="generate-form" data-topic-key="${esc(topicKey)}" data-trend-id="${esc(trend ? trendId : '')}" data-hook-id="${esc(hook ? hookId : '')}">${topicKey === 'stall' ? outingTarget(s) : ''}${trend ? trendWarning({ title: trend.title, riskLevel: trend.riskLevel, riskNote: trend.riskNote, sources: trend.sources }, true) : ''}${hook ? `<div class="trend-hook chosen"><span class="eyebrow muted">這次的梗</span><strong>「${esc(hook.title)}」</strong><p>${esc(hook.angle)}</p></div>${hook.offer ? trendCouponFields(hook.offer) : ''}` : ''}<div class="notice sea">${icon('sparkles', 16)}<span>${ui.ai?.enabled ? 'AI 會依目前的品牌診斷、菜單和出攤行程寫草稿，之後可以再改。' : '會依目前的品牌診斷和菜單產生草稿範本，之後可以再改。'}</span></div><div class="field"><label for="post-platform">發布平台</label><select id="post-platform"><option value="instagram">Instagram</option><option value="facebook">Facebook</option></select></div><div class="field"><label for="post-topic">想分享的主題</label><textarea id="post-topic" required maxlength="500" placeholder="例如：週末要出車，想邀請大家來吃海陸炒泡麵，也分享夥伴們的努力。">${esc(topic)}</textarea><div class="tags">${TOPICS.slice(0, 6).map(t => `<button type="button" class="tag tag-button" data-action="topic-fill" data-topic="${esc(t.topic)}" data-key="${t.key}">${esc(t.label)}</button>`).join('')}</div></div>${s.diagnosis.status === 'ready' ? `<div class="field"><label>目前的品牌定位</label><p class="body-copy">${esc(s.diagnosis.positioning)}</p><div class="tags">${s.diagnosis.tone.map(t => libTag(t, 'tone')).join('')}</div></div>` : `<div class="notice">${icon('info', 16)}<span>還沒有建立 Brand DNA，草稿會比較通用。可以先到資料中心補充品牌資料。</span></div>`}<div class="modal-actions">${btn('取消', 'modal-close')}<button class="btn primary" type="submit">${icon('sparkles', 14)}產生草稿</button></div></form>`,
   );
 }
 function handle(s) {

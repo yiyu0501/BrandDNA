@@ -128,6 +128,7 @@ function navigate(path) {
   // Leaving the sign-in screen for the workspace loads it fresh for the chosen truck.
   if (authMode) { location.assign(path); return; }
   ui.route = routes[clean] || 'dashboard';
+  if (!routes[clean] && clean !== '/') setTimeout(() => toast('找不到這個頁面，已帶你回到商家總覽。', true), 0);
   ui.popover = null;
   history.pushState({}, '', path);
   render(true);
@@ -1005,6 +1006,7 @@ async function boot() {
     return;
   }
   ui.accounts = session.accounts || [];
+  if (!routes[path] && path !== '/login' && path !== '/register' && ui.accounts.length) { history.replaceState({}, '', '/dashboard'); setTimeout(() => toast('找不到這個頁面，已帶你回到商家總覽。', true), 600); }
   if (path === '/login' || path === '/register' || !ui.accounts.length) {
     showAuth(path === '/register' ? 'register' : 'login');
     return;

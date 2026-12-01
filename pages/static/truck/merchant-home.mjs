@@ -141,7 +141,7 @@ export function dashboard() {
 
   const todo = [];
   if (newOrders) todo.push(['/orders', 'shopping-bag', `${newOrders} 筆新訂單還沒接`, '先接單，顧客才會看到製作進度', 'hot']);
-  if (next && !nextPreview) todo.push(['', 'pen', `${next.location} 還沒有出車預告`, `${when(next)} ${next.start} 出發前發布，熟客才知道你在哪`, '', `data-action="post-new" data-topic="${esc(TOPICS[0].topic)}" data-key="stall"`]);
+  // The missing outing preview is already flagged on the next-stop card; it is not repeated here.
   if (drafts.length) todo.push(['/generate', 'check', `${drafts.length} 則貼文草稿待確認`, esc(drafts[0].title), '']);
   if (!next) todo.push(['', 'calendar', '安排下一場出攤', '排好之後地圖上會出現下一站', '', 'data-action="stall-new"']);
   const todoRow = ([href, i, title, note, cls, attrs]) => {

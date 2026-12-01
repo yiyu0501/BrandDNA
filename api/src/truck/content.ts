@@ -39,8 +39,10 @@ export function aiPost(value: unknown): AiPost | null {
   return { title: clean(input.title, 50), caption, cardTitle: clean(input.cardTitle, L.cardTitle) };
 }
 export function buildPost(state: TruckState, platform: "instagram" | "facebook", topic: string, topicKey: string, now: string, ai: AiPost | null, image?: string): Post {
+  // An outing preview is named after the outing it announces, not after the instruction-like default topic.
+  const stall = topicKey === "stall" && !ai?.title ? nextStall(state, now) : undefined;
   return {
-    id: uuid("post"), platform, title: (ai?.title || topic).slice(0, 50), topic, topicKey, caption: ai?.caption || ruleCaption(state, platform, topic, topicKey, now),
+    id: uuid("post"), platform, title: (ai?.title || (stall ? `${stall.location}｜${stallDay(stall)} 出車預告` : topic)).slice(0, 50), topic, topicKey, caption: ai?.caption || ruleCaption(state, platform, topic, topicKey, now),
     image: image ?? (state.brand.coverImage || "/static/truck/brand/truck-official.webp"), cardTitle: ai?.cardTitle || "", status: "draft", createdAt: now,
     scheduledAt: null, publishedAt: null, metrics: null, mode: "demo", engine: ai ? "ai" : "rules"
   };
