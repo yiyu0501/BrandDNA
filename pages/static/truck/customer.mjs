@@ -48,7 +48,18 @@ const T = {
     ahead: n => n ? `前面還有 ${n} 單` : '下一個就輪到你', keepOpen: '請保持這個頁面開著，餐好了手機會震動並發出提示音。', yourOrders: '你的訂單', fullNumber: n => `訂單編號 ${n}`,
     cancelReason: reason => `原因：${reason}`, couponReturned: code => `折扣碼 ${code} 已退回，可以下次再用。`, readyFlash: '🔔 可以取餐囉！',
     statusShort: { new: '已送出', accepted: '已接單', preparing: '製作中', ready: '可取餐', completed: '已完成', cancelled: '已取消' },
+    stillNew: '店家可能還沒看到這筆訂單。請直接到餐車，報上取餐號碼。',
     today: '今天', tomorrow: '明天', openNow: '營業中', newMessage: '新',
+    privacyLink: '個人資料蒐集告知', privacyTitle: '個人資料蒐集告知', privacyRead: '送出即表示你已閱讀', privacyBack: '返回',
+    privacyIntro: name => `${name}（以下稱本餐車）依個人資料保護法，說明線上點餐與會員服務如何蒐集、處理與利用你的個人資料。`,
+    privacySections: () => [
+      ['蒐集目的', '處理訂單、通知取餐與聯繫訂單問題；會員身分與優惠管理；你勾選「願意收到優惠與活動訊息」時，寄送優惠與活動訊息；你填寫會員資料並勾選同意時，分析客群以改善菜單與服務。'],
+      ['蒐集的資料', '取餐稱呼、手機號碼、訂單內容與備註。會員另有折扣碼與消費紀錄。填寫會員資料者另有性別、出生年、居住縣市與行政區、職業、月收入、家庭狀況、得知管道與飲食偏好。'],
+      ['利用期間', '自你提供資料起，至你要求刪除，或本餐車停止使用本點餐系統為止。'],
+      ['利用地區與對象', '僅由本餐車使用，不提供給其他店家或第三方，法律另有規定者除外。資料以電子方式處理，存放於點餐系統所使用的雲端服務供應商（Cloudflare）伺服器。'],
+      ['你的權利', '你可以請求查詢、閱覽、製給複本、補充或更正、停止蒐集處理利用，或刪除你的個人資料。請向餐車現場人員提出，本餐車會儘快處理。'],
+      ['不提供的影響', '不提供取餐稱呼與手機號碼，將無法線上點餐，仍可直接到餐車現場點餐。會員資料為選填，不填寫不影響點餐。']
+    ],
   },
   en: {
     langToggle: '中文', langLabel: '切換為中文', orderOnline: 'Order online', heroTitle: 'Order on your phone,<br>pick up at the truck.', pickup: 'Pickup at the truck', noDelivery: 'No delivery',
@@ -77,7 +88,18 @@ const T = {
     ahead: n => n ? `${n} order${n > 1 ? 's' : ''} ahead of you` : 'You’re next', keepOpen: 'Keep this page open. Your phone will buzz and chime when it’s ready.', yourOrders: 'Your orders', fullNumber: n => `Order ${n}`,
     cancelReason: reason => `Reason: ${reason}`, couponReturned: code => `Code ${code} has been returned for next time.`, readyFlash: '🔔 Ready for pickup!',
     statusShort: { new: 'Sent', accepted: 'Accepted', preparing: 'Cooking', ready: 'Ready', completed: 'Done', cancelled: 'Cancelled' },
+    stillNew: 'The truck may not have seen this order yet. Please go to the truck and give your pickup number.',
     today: 'Today', tomorrow: 'Tomorrow', openNow: 'Open now', newMessage: 'New',
+    privacyLink: 'Privacy notice', privacyTitle: 'Privacy notice', privacyRead: 'By continuing you confirm you have read the', privacyBack: 'Back',
+    privacyIntro: name => `${name} (“the truck”) explains how online ordering and membership collect, process and use your personal data, as required by Taiwan’s Personal Data Protection Act.`,
+    privacySections: () => [
+      ['Why we collect it', 'To process orders, tell you when your order is ready and contact you about it; to manage membership and offers; to send offers and news if you tick “Send me offers and news”; and, if you complete your profile and give consent, to understand our customers and improve the menu and service.'],
+      ['What we collect', 'Your pickup name, mobile number, order items and notes. Members also have discount codes and purchase history. If you complete your profile: gender, birth year, city and district, occupation, monthly income, household, how you heard of us and dietary preferences.'],
+      ['How long', 'From when you provide it until you ask us to delete it, or until the truck stops using this ordering system.'],
+      ['Where and by whom', 'Only the truck uses your data. It is not shared with other businesses or third parties unless the law requires it. It is processed electronically and stored on servers of the ordering system’s cloud provider (Cloudflare).'],
+      ['Your rights', 'You can ask to see, copy, correct or complete your data, ask us to stop collecting or using it, or ask us to delete it. Ask the staff at the truck and we will handle it promptly.'],
+      ['If you don’t provide it', 'Without a pickup name and mobile number you can’t order online, but you can still order at the truck. The member profile is optional and doesn’t affect ordering.']
+    ],
   },
 };
 let lang = readSaved(keys.lang) === 'en' ? 'en' : 'zh';
@@ -111,7 +133,8 @@ const REQUIRED = ['gender', 'birthYear', 'city', 'occupation', 'income'];
 let consent = false;
 /** A member with a complete profile is editing it in 「我的會員」. */
 let profileEditing = false;
-let optIn = true;
+/** Marketing messages need an explicit yes, so the box starts unticked. */
+let optIn = false;
 let applied = null;
 let couponError = '';
 let reward = null;
@@ -181,6 +204,15 @@ function langButton() { return `<button class="customer-lang" data-action="lang"
 function pageHeader(title = '', backAction = 'menu') {
   return `<header class="customer-topbar"><button class="customer-icon-button" data-action="${backAction}" aria-label="${esc(t('back'))}">${icon('arrow-left')}</button><span>${esc(title || brandName())}</span>${langButton()}</header>`;
 }
+const privacyLink = () => `<button type="button" class="customer-privacy-link" data-action="privacy">${t('privacyLink')}</button>`;
+const privacyLine = () => `<p class="customer-small-note customer-privacy-line">${t('privacyRead')}${lang === 'en' ? ' ' : ''}${privacyLink()}${lang === 'en' ? '.' : '。'}</p>`;
+let privacyFrom = 'entry';
+function renderPrivacy() {
+  return `<header class="customer-topbar"><button class="customer-icon-button" data-action="privacy-back" aria-label="${esc(t('privacyBack'))}">${icon('arrow-left')}</button><span>${esc(t('privacyTitle'))}</span>${langButton()}</header>
+    <main class="customer-page customer-privacy"><h1>${t('privacyTitle')}</h1><p class="customer-muted">${esc(t('privacyIntro', brandName()))}</p>
+    ${t('privacySections').map(([title, text]) => `<section><h2>${esc(title)}</h2><p>${esc(text)}</p></section>`).join('')}
+    <button type="button" class="customer-primary" data-action="privacy-back">${t('privacyBack')}</button></main>`;
+}
 function foodImage(item, className = '') {
   const src = imageUrl(item?.image);
   // The flagship's historical menu photo shows three dishes; crop the matching one when an item has no photo of its own.
@@ -201,6 +233,7 @@ function renderEntry() {
     <div class="customer-entry-actions">${orderStrip()}${pausedBanner()}${member()
       ? `<button class="customer-line-button" data-action="menu"><span class="customer-join-icon">${icon('user', 24)}</span><span>${esc(t('continueAs', member().name))}<small>${state?.offers?.length ? `${esc(t('myOffers'))} · ${state.offers.length}` : t('continueNote')}</small></span>${icon('arrow-right', 20)}</button><button class="customer-guest-button" data-action="member-center">${t('center')} ${icon('arrow-right', 16)}</button><button class="customer-text-button" data-action="sign-out">${t('notYou')}</button>`
       : `<button class="customer-line-button" data-action="member-entry"><span class="customer-join-icon">${icon('gift', 24)}</span><span>${t('join')}<small>${esc(t('joinNote', reward))}</small></span>${icon('arrow-right', 20)}</button><button class="customer-guest-button" data-action="guest">${t('guest')} ${icon('arrow-right', 16)}</button>`}</div>
+    <footer class="customer-entry-foot">${privacyLink()}</footer>
   </div>`;
 }
 
@@ -264,7 +297,7 @@ function renderMember() {
       <label>${t('phone')} <span>*</span><input name="phone" data-field="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="${esc(t('phonePh'))}" value="${esc(form.phone)}" required></label>
       ${needCode ? `<div class="customer-code-field"><p>${icon('lock', 15)} ${t('codeHelp')}</p><label>${t('codeLabel')} <span>*</span><input name="loginCode" data-field="loginCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="${esc(t('codePh'))}" value="${esc(form.loginCode)}"></label></div>` : `<label class="customer-check"><input type="checkbox" data-flag="optIn" ${optIn ? 'checked' : ''}><span>${t('optIn')}</span></label>
       <details class="customer-profile" ${profileTouched() ? 'open' : ''}><summary><span class="customer-profile-gift">${icon('gift', 18)}</span><span><strong>${esc(t('profileTitle', reward))}</strong><small>${t('profileNote')}</small></span>${icon('arrow-right', 16)}</summary>${profileFields()}</details>`}
-      ${errorMessage()}<button class="customer-primary" type="submit" ${busy ? 'disabled' : ''}>${busy ? t('saving') : needCode ? t('codeSubmit') : t('joinSubmit')} ${icon('arrow-right', 18)}</button>${needCode ? `<button type="button" class="customer-guest-button" data-action="guest-with-phone">${t('guestInstead')}</button>` : ''}</form></main>`;
+      ${errorMessage()}<button class="customer-primary" type="submit" ${busy ? 'disabled' : ''}>${busy ? t('saving') : needCode ? t('codeSubmit') : t('joinSubmit')} ${icon('arrow-right', 18)}</button>${needCode ? '' : privacyLine()}${needCode ? `<button type="button" class="customer-guest-button" data-action="guest-with-phone">${t('guestInstead')}</button>` : ''}</form></main>`;
 }
 
 function quantityControls(item, compact = false) {
@@ -309,9 +342,12 @@ function renderCheckout() {
     <section class="customer-checkout-section customer-coupon"><h2>${t('coupon')}</h2>${applied ? `<div class="customer-coupon-applied">${icon('tag', 16)}<span><strong>${esc(applied.code)}</strong><small>${esc(applied.label)}${applied.minSpend && !String(applied.label).includes(String(applied.minSpend)) ? `（${esc(t('minSpend', applied.minSpend))}）` : ''}</small></span><b>−${money(discount())}</b><button type="button" data-action="remove-coupon">${t('removeCoupon')}</button></div>` : `<div class="customer-coupon-row"><input name="coupon" data-field="coupon" maxlength="20" autocapitalize="characters" autocomplete="off" placeholder="${esc(t('couponPh'))}" value="${esc(form.coupon)}" ${busy ? 'disabled' : ''}><button type="button" data-action="apply-coupon" ${busy ? 'disabled' : ''}>${t('apply')}</button></div>`}${couponError ? errorMessage(couponError, 'coupon') : ''}
       ${offers.length && !applied ? `<p class="customer-offers-label">${t('myOffers')}</p><div class="customer-offer-chips">${offers.map(offer => `<button type="button" data-action="use-offer" data-id="${esc(offer.code)}">${icon('gift', 13)}<span>${esc(offer.label)}<small>${esc(offerMeta(offer))}</small></span></button>`).join('')}</div>` : ''}</section>
     <div class="customer-checkout-sum"><div><span>${t('subtotal')} <small>${t('units', count())}</small></span><span>${money(subtotal())}</span></div>${applied ? `<div class="is-discount"><span>${t('discount')}（${esc(applied.code)}）</span><span>−${money(discount())}</span></div>` : ''}</div>
-    <div class="customer-checkout-total"><span>${t('total')}</span><strong>${money(subtotal() - discount())}</strong></div>${errorMessage()}<button class="customer-primary customer-submit" data-action="submit-order" type="button" ${busy || !count() || paused() ? 'disabled' : ''}>${busy ? `<span class="customer-spinner"></span> ${t('sending')}` : `${t('submit')} ${icon('arrow-right', 18)}`}</button><p class="customer-small-note">${t('payNote')}</p></form></main>`;
+    <div class="customer-checkout-total"><span>${t('total')}</span><strong>${money(subtotal() - discount())}</strong></div>${errorMessage()}<button class="customer-primary customer-submit" data-action="submit-order" type="button" ${busy || !count() || paused() ? 'disabled' : ''}>${busy ? `<span class="customer-spinner"></span> ${t('sending')}` : `${t('submit')} ${icon('arrow-right', 18)}`}</button><p class="customer-small-note">${t('payNote')}</p>${privacyLine()}</form></main>`;
 }
 
+const STILL_NEW_MS = 5 * 60000;
+// The receipt only re-renders on state changes, so a waiting order is re-checked every 30 seconds for the still-new hint.
+setInterval(() => { if (phase === 'receipt' && viewedOrder()?.status === 'new') render(); }, 30000);
 function renderReceipt() {
   const order = viewedOrder();
   if (!order) return `${pageHeader(t('myOrder'), 'menu')}<main class="customer-page customer-empty"><h1>${t('orderMissing')}</h1><p>${t('orderMissingText')}</p><button class="customer-primary" data-action="new-order">${t('reorder')}</button></main>`;
@@ -324,8 +360,10 @@ function renderReceipt() {
   const others = myOrders().filter(row => row.id !== order.id && !FINISHED.includes(row.status));
   const switcher = others.length ? `<div class="customer-order-switch"><span>${t('yourOrders')}</span>${[order, ...others].map(row => `<button data-action="view-order" data-id="${esc(row.id)}" class="${row.id === order.id ? 'is-active' : ''}" aria-pressed="${row.id === order.id}">${esc(shortNumber(row.number))}<small>${esc(t('statusShort')[row.status] || '')}</small></button>`).join('')}</div>` : '';
   const queueLine = QUEUE.includes(order.status) ? `<p class="customer-ahead">${icon('clock', 14)} ${esc(t('ahead', Number(order.ahead || 0)))}</p>` : '';
+  // Safety net for a missed order: still not accepted after a few minutes, tell the customer to speak to the truck.
+  const stale = order.status === 'new' && Date.now() - Date.parse(order.createdAt) > STILL_NEW_MS ? `<p class="customer-still-new" role="alert">${icon('info', 15)} ${t('stillNew')}</p>` : '';
   const cancelInfo = cancelled ? `<div class="customer-cancel-info">${order.cancelReason ? `<p>${esc(t('cancelReason', order.cancelReason))}</p>` : ''}${order.discount ? `<p>${esc(t('couponReturned', order.discount.code))}</p>` : ''}</div>` : '';
-  return `${pageHeader(t('myOrder'), 'menu')}<main class="customer-page customer-receipt ${cancelled ? 'is-cancelled' : ''}">${switcher}<div class="customer-receipt-icon ${order.status === 'ready' ? 'is-ready' : ''} ${cancelled ? 'is-cancelled' : ''}">${icon(order.status === 'ready' ? 'bell' : cancelled ? 'ban' : 'check', 32)}</div><p class="customer-eyebrow">ORDER STATUS</p><h1>${detail[0]}</h1><p class="customer-muted">${detail[1]}</p>${queueLine}${cancelInfo}<section class="customer-ticket"><div class="customer-ticket-top"><span>${t('pickupNumber')}</span><strong>${esc(shortNumber(order.number || order.id))}</strong><small>${esc(order.customer?.name || form.name || '')} · ${esc(t('fullNumber', order.number || order.id))}</small></div><div class="customer-ticket-perforation"></div>${cancelled ? '' : `<div class="customer-order-progress" aria-label="progress">${statuses.map((status, index) => `<div class="${index <= current ? 'is-done' : ''} ${index === current ? 'is-current' : ''}"><span>${index < current ? icon('check', 11) : index + 1}</span><small>${labels[index]}</small></div>`).join('')}</div>`}<div class="customer-ticket-items">${(order.items || []).map(item => { const source = menu().find(entry => entry.id === item.menuId); return `<div><span>${Number(item.quantity || 1)} × ${esc((lang === 'en' && source?.nameEn) || item.name || '')}</span><strong>${money(Number(item.price ?? source?.price ?? 0) * Number(item.quantity || 1))}</strong></div>`; }).join('')}${order.discount ? `<div class="customer-ticket-discount"><span>${t('discount')}（${esc(order.discount.code)}）</span><strong>−${money(order.discount.amount)}</strong></div>` : ''}${order.note ? `<p class="customer-receipt-note">${t('note')}：${esc(order.note)}</p>` : ''}</div><div class="customer-ticket-total"><span>${t('total')}</span><strong>${money(Number(order.total || 0))}</strong></div></section>${QUEUE.includes(order.status) ? `<p class="customer-keep-open">${icon('bell', 14)} ${t('keepOpen')}</p>` : ''}${finished ? '' : `<p class="customer-live-status"><span></span> ${t('live')}</p>`}<button class="${finished ? 'customer-primary' : 'customer-secondary'}" data-action="new-order">${icon('plus', 18)} ${t('again')}</button></main>`;
+  return `${pageHeader(t('myOrder'), 'menu')}<main class="customer-page customer-receipt ${cancelled ? 'is-cancelled' : ''}">${switcher}<div class="customer-receipt-icon ${order.status === 'ready' ? 'is-ready' : ''} ${cancelled ? 'is-cancelled' : ''}">${icon(order.status === 'ready' ? 'bell' : cancelled ? 'ban' : 'check', 32)}</div><p class="customer-eyebrow">ORDER STATUS</p><h1>${detail[0]}</h1><p class="customer-muted">${detail[1]}</p>${stale}${queueLine}${cancelInfo}<section class="customer-ticket"><div class="customer-ticket-top"><span>${t('pickupNumber')}</span><strong>${esc(shortNumber(order.number || order.id))}</strong><small>${esc(order.customer?.name || form.name || '')} · ${esc(t('fullNumber', order.number || order.id))}</small></div><div class="customer-ticket-perforation"></div>${cancelled ? '' : `<div class="customer-order-progress" aria-label="progress">${statuses.map((status, index) => `<div class="${index <= current ? 'is-done' : ''} ${index === current ? 'is-current' : ''}"><span>${index < current ? icon('check', 11) : index + 1}</span><small>${labels[index]}</small></div>`).join('')}</div>`}<div class="customer-ticket-items">${(order.items || []).map(item => { const source = menu().find(entry => entry.id === item.menuId); return `<div><span>${Number(item.quantity || 1)} × ${esc((lang === 'en' && source?.nameEn) || item.name || '')}</span><strong>${money(Number(item.price ?? source?.price ?? 0) * Number(item.quantity || 1))}</strong></div>`; }).join('')}${order.discount ? `<div class="customer-ticket-discount"><span>${t('discount')}（${esc(order.discount.code)}）</span><strong>−${money(order.discount.amount)}</strong></div>` : ''}${order.note ? `<p class="customer-receipt-note">${t('note')}：${esc(order.note)}</p>` : ''}</div><div class="customer-ticket-total"><span>${t('total')}</span><strong>${money(Number(order.total || 0))}</strong></div></section>${QUEUE.includes(order.status) ? `<p class="customer-keep-open">${icon('bell', 14)} ${t('keepOpen')}</p>` : ''}${finished ? '' : `<p class="customer-live-status"><span></span> ${t('live')}</p>`}<button class="${finished ? 'customer-primary' : 'customer-secondary'}" data-action="new-order">${icon('plus', 18)} ${t('again')}</button></main>`;
 }
 
 function renderCenter() {
@@ -354,7 +392,7 @@ function renderMissing() {
   return `<div class="customer-device customer-loading"><span class="customer-brand-symbol">${icon('truck', 30)}</span><h1>${t('notFound')}</h1><p>${t('notFoundText')}</p>${langButton()}</div>`;
 }
 
-const PHASES = { entry: renderEntry, member: renderMember, checkout: renderCheckout, receipt: renderReceipt, center: renderCenter, reward: renderReward, menu: renderMenu };
+const PHASES = { privacy: renderPrivacy, entry: renderEntry, member: renderMember, checkout: renderCheckout, receipt: renderReceipt, center: renderCenter, reward: renderReward, menu: renderMenu };
 function render() {
   if (!app) return;
   document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
@@ -525,6 +563,8 @@ app?.addEventListener('click', async event => {
   if (action === 'retry') return start();
   if (action === 'lang') { lang = lang === 'en' ? 'zh' : 'en'; save(keys.lang, lang); render(); return; }
   if (busy) return;
+  if (action === 'privacy') { if (phase !== 'privacy') privacyFrom = phase; return go('privacy'); }
+  if (action === 'privacy-back') return go(privacyFrom);
   if (action === 'member-entry') return go('member');
   // Members see 「繼續點餐」 instead, so ordering as a guest never signs a member out silently.
   if (action === 'guest') { if (!member()) { form.name = ''; form.phone = ''; } return go('menu'); }

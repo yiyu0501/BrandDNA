@@ -32,6 +32,8 @@ export const sound = {
       if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
     } catch { /* sound stays off */ }
   },
+  /** False until a tap has unlocked audio, and again after the browser suspends it (for example when the phone sleeps). */
+  running() { return Boolean(audioContext && audioContext.state === 'running'); },
   chime(times = 1) {
     if (!audioContext || audioContext.state !== 'running') return;
     const start = audioContext.currentTime + 0.02;
@@ -113,14 +115,18 @@ export async function init(options = {}) {
     started = true;
     connect();
     schedulePoll();
-    const wake = () => { if (document.visibilityState !== 'visible') return; if (!socketOpen) { refresh(); connect(); } };
+    // After the phone sleeps a socket can look open but be dead, so waking always re-reads (204 when nothing changed).
+    const wake = () => { if (document.visibilityState !== 'visible') return; refresh(); if (!socketOpen) connect(); };
     document.addEventListener('visibilitychange', wake);
     window.addEventListener('focus', wake);
     window.addEventListener('online', wake);
   }
   return state;
 }
-export function refresh() { return request(statePath(state?.revision)).catch(() => {}); }
+export function refresh() { return request(statePath(state?.revision)).then(() => { if (pollFailures) { pollFailures = 0; announce(); } }, () => {}); }
+/** Whether new data can reach this page: the socket is open, or polling has not failed since it closed. */
+export function connection() { return { live: socketOpen, failing: pollFailures > 0, online: typeof navigator === 'undefined' || navigator.onLine !== false }; }
+function announce() { try { window.dispatchEvent(new Event('truck-connection')); } catch { /* not in a browser */ } }
 /** Fallback polling interval while the realtime socket is unavailable. */
 export function setPollInterval(ms) { pollMs = ms; if (started) schedulePoll(); }
 /** Customer pages follow their own order/member; the server then pushes only that view. */
@@ -134,7 +140,9 @@ function schedulePoll() {
 }
 async function poll() {
   if (document.visibilityState === 'visible' && !socketOpen) {
+    const before = pollFailures;
     try { await request(statePath(state?.revision)); pollFailures = 0; } catch { pollFailures++; }
+    if ((before > 0) !== (pollFailures > 0)) announce();
   }
   schedulePoll();
 }
@@ -147,6 +155,8 @@ function connect() {
   socket = ws;
   ws.addEventListener('open', () => {
     socketOpen = true;
+    pollFailures = 0;
+    announce();
     reconnectDelay = 1000;
     clearInterval(heartbeat);
     // Answered by the runtime's auto-response, so heartbeats never wake the Durable Object.
@@ -157,7 +167,7 @@ function connect() {
     try { const data = JSON.parse(event.data); if (data.type === 'state') receive(data.state); } catch { /* ignore malformed frames */ }
   });
   ws.addEventListener('close', () => {
-    if (socket === ws) { socket = null; socketOpen = false; clearInterval(heartbeat); }
+    if (socket === ws) { socket = null; socketOpen = false; clearInterval(heartbeat); announce(); }
     clearTimeout(reconnectTimer);
     if (document.visibilityState !== 'visible') return;
     reconnectTimer = setTimeout(connect, reconnectDelay);

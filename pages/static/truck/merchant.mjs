@@ -1,4 +1,4 @@
-import { init, getState, dispatch, subscribe, esc, icon, money, sound, uploadPhoto, metaRequest, uploadPublicationJpeg, account, setWorkspace, aiStatus, aiCopy } from './client.mjs';
+import { init, getState, dispatch, subscribe, esc, icon, money, sound, uploadPhoto, metaRequest, uploadPublicationJpeg, account, setWorkspace, aiStatus, aiCopy, connection } from './client.mjs';
 import { platformLabel, refreshMeta, publicationJpeg } from './merchant-meta.mjs';
 import { shiftCalendar, shortOrderNumber, CANCEL_REASONS } from './secondary.mjs';
 import { ui, routes, btn, toast, store, remember, copyText, downloadBlob, orderUrl, taipeiToday, foldNotices } from './merchant-ui.mjs';
@@ -67,6 +67,7 @@ function render(force = false) {
   syncTitle();
   fillQR();
   syncStickyOffset();
+  syncAlerts();
 }
 /** On phones the order columns stack; each column title sticks just below the frozen status rows. */
 function syncStickyOffset() {
@@ -109,8 +110,25 @@ async function syncWakeLock() {
   } catch { wakeLock = null; }
 }
 document.addEventListener('visibilitychange', syncWakeLock);
+/** Two things that make an order go unnoticed at the truck: no connection, and the chime still locked. Kept outside #app so re-renders don't flash it. */
+let liveAlerts = null;
+function syncAlerts() {
+  if (!liveAlerts) { liveAlerts = document.createElement('div'); liveAlerts.className = 'live-alerts'; liveAlerts.setAttribute('role', 'status'); document.body.append(liveAlerts); }
+  const net = connection();
+  const offline = !authMode && getState() && (!net.online || (!net.live && net.failing));
+  const muted = !authMode && ui.route === 'orders' && store('orders.sound', true) && !sound.running();
+  const html = offline
+    ? `<p class="live-alert danger">${icon('info', 16)}<span><b>網路連線中斷</b>新訂單不會即時出現，恢復連線後會自動更新。這段時間請改用現場點餐。</span></p>`
+    : muted ? `<button type="button" class="live-alert" data-unlock-sound>${icon('bell', 16)}<span><b>點一下開啟新訂單提示音</b>手機休眠或剛打開時，瀏覽器會先關掉聲音。</span></button>` : '';
+  if (liveAlerts.innerHTML !== html) liveAlerts.innerHTML = html;
+  document.body.classList.toggle('has-live-alert', Boolean(html));
+}
+window.addEventListener('truck-connection', syncAlerts);
+window.addEventListener('online', syncAlerts);
+window.addEventListener('offline', syncAlerts);
+document.addEventListener('visibilitychange', () => setTimeout(syncAlerts, 300));
 // Browsers only play sound after a tap; the first tap in the workspace unlocks the chime.
-document.addEventListener('pointerdown', () => sound.unlock(), { passive: true });
+document.addEventListener('pointerdown', () => { sound.unlock(); setTimeout(syncAlerts, 300); }, { passive: true });
 /** 趨勢 is today's top three: fetched once a day (Taipei date) when the merchant opens 貼文工作區. */
 function maybeRefreshTrends() {
   const s = getState();
